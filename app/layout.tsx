@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import Footer from "@/components/footer";
+import Menu from "@/components/menu";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -25,9 +17,26 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`bg-soft-peach-50 antialiased`}
       >
+
+        <header className="w-full flex justify-between p-4 items-center">
+          {/* Need to add a logo here*/}
+          <h2 className="text-xl font-bold"></h2>
+          <nav className="hidden md:flex space-x-6">
+            <a href="/about">About</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+          </nav>
+          <div className="md:hidden">
+            <Menu />
+          </div>
+        </header>
+
         {children}
+
+        <Footer/>
+
       </body>
     </html>
   );
