@@ -1,6 +1,7 @@
 "use client";
 
-import Menu from "@/components/menu";
+import { joinWaitlist, WaitlistState } from "./actions/join_waitlist";
+import { joinCoop, CoopJoinState } from "./actions/join_coop";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,8 +9,57 @@ import {
   FieldGroup,
   FieldLabel
 } from "@/components/ui/field";
+import { useActionState, useEffect, useState } from "react";
+
+
+const initalState: WaitlistState = {
+  success: false
+}
+const coopInitialState: CoopJoinState = { 
+  success: false  
+}
 
 export default function Home() {
+
+  const [state, formAction] = useActionState<WaitlistState, FormData>(
+    joinWaitlist, 
+    initalState
+  )
+
+  const [coopState, coopFormAction] = useActionState<CoopJoinState, FormData>(
+    joinCoop,
+    coopInitialState
+  )
+
+  const [showSuccess, setShowSuccess] = useState(false)
+  const [showError, setShowError] = useState(false)
+  const [showCoopSignup, setShowCoopSignup] = useState(false);
+  const [showCoopSuccess, setShowCoopSuccess] = useState(false);
+  const [showCoopError, setShowCoopError] = useState(false);
+
+  { /* Update success and error states for signup */ }
+  useEffect(() => {
+    if (state?.success) {
+      setShowSuccess(true)
+    }
+
+    if (state?.error) {
+      setShowError(true)
+    }
+  }, [state])
+
+  { /* Update success and error states for coop signup */ }
+  useEffect(() => { 
+    if (coopState?.success) {
+      setShowCoopSuccess(true)
+      setShowCoopSignup(false)
+    }
+
+    if (coopState?.error) {
+      setShowCoopError(true)
+    }
+  }, [coopState])
+
   return (
     <div className="flex min-h-screen items-center justify-center dark:bg-black px-6">
       
@@ -635,52 +685,130 @@ export default function Home() {
 
               <FieldGroup className="space-y-1">
 
-                <Field>
-                  <FieldLabel className="text-sm color-sandy-clay-50 font-medium text-zinc-700 dark:text-zinc-300">
-                    Name
-                  </FieldLabel>
-                  <Input
-                    id="fieldgroup-name"
-                    placeholder="Jordan Lee"
-                    className="color-alabaster-grey-950 mt-1"
-                  />
-                </Field>
+                <form action={formAction} className="space-y-6">
 
-                <Field>
-                  <FieldLabel className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Phone
-                  </FieldLabel>
-                  <Input
-                    id="fieldgroup-phone"
-                    placeholder="+44 xxxxx xxxxx"
-                    className="mt-1"
-                  />
-                </Field>
+                  <Field>
+                    <FieldLabel className="text-sm color-sandy-clay-50 font-medium text-zinc-700 dark:text-zinc-300">
+                      Name
+                    </FieldLabel>
+                    <Input
+                      name="name"
+                      id="fieldgroup-name"
+                      placeholder="Name (optional)"
+                      className="color-alabaster-grey-950 mt-1"
+                    />
+                  </Field>
 
-                <Field>
-                  <FieldLabel className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Email
-                  </FieldLabel>
-                  <Input
-                    id="fieldgroup-email"
-                    placeholder="name@example.com"
-                    className="mt-1"
-                  />
-                </Field>
+                  <Field>
+                    <FieldLabel className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Phone
+                    </FieldLabel>
+                    <Input
+                      name="phone"
+                      id="fieldgroup-phone"
+                      placeholder="+44 xxxxx xxxxx"
+                      className="mt-1"
+                    />
+                  </Field>
 
-                <div className="flex justify-between pt-4 gap-6">
-                  <Button variant="outline"
+                  <Field>
+                    <FieldLabel className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Email
+                    </FieldLabel>
+                    <Input
+                      name="email"
+                      id="fieldgroup-email"
+                      placeholder="name@example.com"
+                      className="mt-1"
+                    />
+                  </Field>
+
+                  {/* Honeypot field, if filled out, likely a bot */}
+                  <input name="company" tabIndex={-1} className="hidden" />
+
+                  <div className="flex justify-between pt-4 gap-6">
+                    <Button variant="outline"
+                    >
+                      Reset
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      type="submit"
+                    >
+                      Submit
+                    </Button>
+                  </div>
+
+                  {showError && (
+                    <div
+                      className="fixed inset-0 flex items-center justify-center bg-black/40"
+                      onClick={() => setShowError(false)}
+                    >
+
+                      <div
+                        className="bg-white p-6 rounded-xl shadow-lg relative"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+
+                        <button
+                          onClick={() => setShowError(false)}
+                          className="absolute top-3 right-3 text-zinc-500 hover:text-black"
+                        >
+                          ✕
+                        </button>
+
+                        <h2 className="text-lg font-semibold">Error</h2>
+
+                        <p className="text-sm mt-2">
+                          {state?.error}
+                        </p>
+
+                      </div>
+
+                    </div>
+                  )}
+
+                </form>
+
+                {showSuccess && (
+                  <div
+                    className="fixed inset-0 flex items-center justify-center bg-black/40"
+                    onClick={() => setShowSuccess(false)}
                   >
-                    Reset
-                  </Button>
 
-                  <Button
-                    variant="outline"
-                    size="lg"
-                  >
-                    Submit
-                  </Button>
-                </div>
+                    <div
+                      className="bg-white p-6 rounded-xl shadow-lg relative"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+
+                      <button
+                        onClick={() => setShowSuccess(false)}
+                        className="absolute top-3 right-3 text-zinc-500 hover:text-black"
+                      >
+                        ✕
+                      </button>
+
+                      <h2 className="text-lg font-semibold">Success 🎉</h2>
+
+                      <p className="text-sm mt-2">
+                        Thanks! We'll be in touch soon.
+                      </p>
+
+                      <Button
+                        className="mt-4 w-full"
+                        onClick={() => setShowSuccess(false)}
+                      >
+                        Close
+                      </Button>
+
+                    </div>
+
+                  </div>
+                )}
+
+                
 
               </FieldGroup>
             </div>
@@ -702,8 +830,181 @@ export default function Home() {
             </p>
 
             <div>
-              <Button variant="outline" size="lg">Sign-up</Button>
+              <Button 
+                variant="outline" 
+                size="lg"
+                onClick={() => {
+                  setShowCoopSignup(true)
+                  setShowCoopSuccess(false)
+                  setShowCoopError(false)
+                }}
+              >
+                Sign-up
+              </Button>
             </div>
+
+            {/* Signup Modal */}
+            {showCoopSignup && (
+              <div
+                className="fixed inset-0 flex items-center justify-center
+                          bg-black/40 backdrop-blur-sm z-50
+                          transition-all duration-200 scale-100"
+                onClick={() => setShowCoopSignup(false)}
+              >
+                
+                <div
+                  className="relative w-full max-w-2xl mx-6
+                            bg-white dark:bg-zinc-900
+                            rounded-2xl shadow-xl p-8
+                            max-h-[90vh] overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+
+                  {/* Close button */}
+                  <button
+                    onClick={() => setShowCoopSignup(false)}
+                    className="absolute top-4 right-4 text-zinc-500 hover:text-black dark:hover:text-white"
+                  >
+                    ✕
+                  </button>
+
+                  <h2 className="text-2xl font-semibold mb-6">
+                    Become a co-op member
+                  </h2>
+
+                  <form
+                    className="space-y-6"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      setShowCoopSuccess(false)
+                      setShowCoopError(false)
+
+                      const formData = new FormData(e.currentTarget)
+                      await coopFormAction(formData)
+                    }}
+                  >
+
+                    {/* Name */}
+                    <div>
+                      <label className="text-sm font-medium">
+                        Name
+                      </label>
+                      <Input
+                        name="name"
+                        placeholder="Your name"
+                        className="mt-1"
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label className="text-sm font-medium">
+                        Email
+                      </label>
+                      <Input
+                        name="email"
+                        placeholder="name@example.com"
+                        className="mt-1"
+                      />
+                    </div>
+
+                    {/* Phone */}
+                    <div>
+                      <label className="text-sm font-medium">
+                        Phone
+                      </label>
+                      <Input
+                        name="phone"
+                        placeholder="+44 xxxxx xxxxx"
+                        className="mt-1"
+                      />
+                    </div>
+
+                    {/* Free text */}
+                    <div>
+                      <label className="text-sm font-medium">
+                        What excites you about Murmr?
+                      </label>
+
+                      <textarea
+                        name="motivation"
+                        rows={4}
+                        placeholder="Tell us what interests you about the platform or how you'd like to contribute."
+                        className="mt-1 w-full rounded-md border border-zinc-300 p-3 text-sm
+                                  dark:bg-zinc-800 dark:border-zinc-700"
+                      />
+                    </div>
+
+                    {/* Buttons */}
+                    <div className="flex justify-end gap-4 pt-4">
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowCoopSignup(false)}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button 
+                        type="submit" 
+                        size="lg"
+                      >
+                        Submit
+                      </Button>
+
+                    </div>
+
+                  </form>
+
+                  {/* Success / Error overlays */}
+                  {(showCoopSuccess || showCoopError) && (
+                    <div className="absolute inset-0 flex items-center justify-center z-20">
+                      <div
+                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                        onClick={() => {
+                          setShowCoopSuccess(false)
+                          setShowCoopError(false)
+                        }}
+                      />
+
+                      {showCoopSuccess && (
+                        <div className="relative bg-white dark:bg-zinc-900 p-8 rounded-2xl shadow-lg max-w-md w-full">
+                          <button
+                            onClick={() => setShowCoopSuccess(false)}
+                            className="absolute top-4 right-4 text-zinc-500 hover:text-black dark:hover:text-white"
+                          >
+                            ✕
+                          </button>
+                          <h2 className="text-2xl font-semibold mb-4">Thank you! 🎉</h2>
+                          <p className="text-sm">
+                            Your co-op signup has been received. We'll be in touch soon.
+                          </p>
+                          <Button className="mt-6 w-full" onClick={() => setShowCoopSuccess(false)}>
+                            Close
+                          </Button>
+                        </div>
+                      )}
+
+                      {showCoopError && (
+                        <div className="relative bg-white p-6 rounded-xl shadow-lg max-w-md w-full">
+                          <button
+                            onClick={() => setShowCoopError(false)}
+                            className="absolute top-3 right-3 text-zinc-500 hover:text-black"
+                          >
+                            ✕
+                          </button>
+                          <h2 className="text-lg font-semibold">Error</h2>
+                          <p className="text-sm mt-2">{coopState?.error}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                </div>
+
+              </div>
+            )}
           </div>
 
 
