@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Footer from "@/components/footer";
 import Menu from "@/components/menu";
 import "./globals.css";
@@ -26,8 +27,15 @@ export default function RootLayout({
       </head>
 
       <body
-        className={`bg-soft-peach-50 antialiased`}
+        className={`bg-soft-peach-50 antialiased overflow-x-hidden`}
       >
+
+        <Link href="/" className="absolute top-4 left-4 sm:top-8 sm:left-8">
+          <img
+            src="murmr-demo-logo-transparent.png"
+            className="h-12 sm:h-20 object-cover transition-transform duration-300 hover:scale-110"
+          />
+        </Link>
 
         <header className="w-full flex justify-between p-4 items-center">
           {/* Need to add a logo here*/}

@@ -49,7 +49,7 @@ export default function Home() {
   }, [state])
 
   { /* Update success and error states for coop signup */ }
-  useEffect(() => { 
+  useEffect(() => {
     if (coopState?.success) {
       setShowCoopSuccess(true)
       setShowCoopSignup(false)
@@ -60,23 +60,36 @@ export default function Home() {
     }
   }, [coopState])
 
-  return (
-    <div className="flex min-h-screen items-center justify-center dark:bg-black px-6">
-      
-      
-      <main className="min-h-screen max-w-2xl flex flex-col items-center justify-center bg-background text-foreground p-4">
+  { /* Scroll reveal */ }
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-reveal]')
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12 }
+    )
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
 
-        {/* Image one */}
-          <img
-            src="murmr-demo-logo-transparent.png"
-            className="absolute top-8 left-8 h-20 object-cover transition-transform duration-300 hover:scale-110"
-          />
+  return (
+    <div className="flex min-h-screen items-center justify-center dark:bg-black px-4 sm:px-6">
+      
+      
+      <main className="min-h-screen w-full max-w-2xl flex flex-col items-center justify-center bg-background text-foreground p-4">
+          
 
         <div className="flex flex-col items-center text-center gap-6">
           
           {/* Title */}
           <h1 className="font-serif-regular tracking-tight text-black dark:text-zinc-100
-                         text-6xl sm:text-7xl md:text-8xl mt-12">
+                         text-5xl sm:text-7xl md:text-8xl mt-12">
             murmr
           </h1>
 
@@ -136,35 +149,35 @@ export default function Home() {
           </div>
           
           {/* Scroll down to continue */}
-          <div className="flex flex-row items-center gap-6 mt-24">
+          <div className="flex flex-row items-center gap-2 sm:gap-6 mt-12 sm:mt-24">
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
 
-            <p className="text-2xl font-serif-regular font-semibold gap-7">
+            <p className="text-sm sm:text-2xl font-serif-regular font-semibold text-center">
               Welcome to the future of the internet
             </p>
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
 
           </div>
 
           {/* Why big tech is broken */}
-          <div className="flex flex-col items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12 sm:mt-24">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Big Tech is broken.
             </h2>
 
             {/* Paragraph explanation */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               {/* Section One - column */}
               <div className="flex flex-col items-center gap-6 mt-12">
@@ -274,38 +287,38 @@ export default function Home() {
           </div>
 
           {/* Scroll down to continue */}
-          <div className="flex flex-row items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-row items-center gap-2 sm:gap-6 mt-12 sm:mt-24">
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
 
-            <p className="text-2xl font-mono-regular font-semibold gap-7">
+            <p className="text-sm sm:text-2xl font-mono-regular font-semibold text-center">
               So what's next?
             </p>
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
           </div>
 
 
           
           {/* Introducing our solutuion */}
-          <div className="flex flex-col items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12 sm:mt-24">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Introducing murmr
             </h2>
 
             {/* Big column with our four point introduction to murnmr */}
 
             {/* Point one */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               
               {/* Intro Paragraph One */}
@@ -344,7 +357,7 @@ export default function Home() {
 
 
             {/* Point two */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               {/* Image two */}
               <img
@@ -380,7 +393,7 @@ export default function Home() {
 
 
             {/* Point three */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               
               {/* Intro Paragraph One */}
@@ -417,7 +430,7 @@ export default function Home() {
 
 
             {/* Point Four */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               {/* Image two */}
               <img
@@ -452,30 +465,30 @@ export default function Home() {
           </div>
 
           {/* Phase two (once we reach a certain size) */}
-          <div className="flex flex-col items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12 sm:mt-24">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Phase 2: Murmr Communities
             </h2>
 
             {/* Three paragraphs going down the screen */}
-            <div className="flex flex-col gap-6 width-full">
+            <div className="flex flex-col gap-6 w-full">
 
               {/* First paragraph (skewed left) */}
               <div className="flex justify-start mt-6">
 
-                <p className="max-w-md">
+                <p className="max-w-md w-full">
                   With a popular enough platform, Murmr will launch its community wing, reconnecting us to the neigbours around us.
                 </p>
 
               </div>
 
               {/* Second paragraph (skewed right) */}
-              <div className="flex justify-end">
+              <div className="flex sm:justify-end">
 
-                <p className="max-w-md">
+                <p className="max-w-md w-full">
                   Instead of needing to find or start a Facebook group, or something at a local community centre (if austerity has left any standing), Murmr allows decentralised community organising.
                 </p>
 
@@ -484,7 +497,7 @@ export default function Home() {
               {/* Third paragraph (skewed left) */}
               <div className="flex justify-start">
 
-                <p className="">
+                <p className="w-full">
                   Families could plan sports days at the park, 5 footy hopefuls could put out the word for 5 strangers for a five-a-side, street parties and community clean-up actions could be shared on a platform everybody is already using!
                 </p>
               </div>
@@ -492,16 +505,16 @@ export default function Home() {
           </div>
 
           {/* My murmr is different (more detail on manifesto) */}
-          <div className="flex flex-col items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12 sm:mt-24">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               How murmr is different
             </h2>
 
             {/* Paragraph explanation */}
-            <div className="grid grid-cols-2 gap-6 items-startmt-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-start mt-12">
 
               {/* Section One - column */}
               <div className="flex flex-col items-center gap-6 mt-12">
@@ -612,11 +625,11 @@ export default function Home() {
 
 
           {/* Why the name murmr? */}
-          <div className="flex flex-col items-center gap-6 mt-12">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Why "Murmr"?
             </h2>
 
@@ -624,7 +637,7 @@ export default function Home() {
             <div className="flex flex-col items-center justify-center gap-6 mt-6">
 
               {/* Column of words */}
-              <div className="flex flex-row items-center gap-12">
+              <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
 
                 <p className="font-bold">
                   Decentralised
@@ -646,11 +659,11 @@ export default function Home() {
 
               <img
                 src="murmuration.jpg"
-                
+                className="w-full max-w-lg h-auto mx-auto"
               />
 
               {/* Another column of words */}
-              <div className="flex flex-row items-center gap-12">
+              <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
 
                 <p className="font-bold">
                   Collective
@@ -675,11 +688,11 @@ export default function Home() {
 
 
           {/* Join the alpha waiting list */}
-          <div className="flex flex-col items-center gap-6 mt-12">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Join the alpha waiting list!
             </h2>
 
@@ -823,11 +836,11 @@ export default function Home() {
 
 
           {/* Co-op member sign-up */}
-          <div className="flex flex-col items-center gap-6 mt-12">
+          <div data-reveal className="flex flex-col items-center gap-6 mt-12">
             
             {/* Big title to frame murmr */}
             <h2 className="font-serif-regular font-bold tracking-tight text-black dark:text-zinc-100
-                         text-5xl">
+                         text-3xl sm:text-5xl">
               Want to be a co-op member?
             </h2>
 
@@ -1015,20 +1028,20 @@ export default function Home() {
 
 
           {/* Scroll down to continue */}
-          <div className="flex flex-row items-center gap-6 mt-24">
+          <div data-reveal className="flex flex-row items-center gap-2 sm:gap-6 mt-12 sm:mt-24">
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
 
-            <p className="text-2xl font-semibold gap-7">
+            <p className="text-sm sm:text-2xl font-semibold text-center">
               How long till launch?
             </p>
 
             <img
               src="arrow-down.svg"
-              className="w-20 h-full object-cover"
+              className="w-8 sm:w-20 h-full object-cover shrink-0"
             />
 
           </div>
