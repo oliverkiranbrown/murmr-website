@@ -66,6 +66,12 @@ export default function Home() {
       
       <main className="min-h-screen max-w-2xl flex flex-col items-center justify-center bg-background text-foreground p-4">
 
+        {/* Image one */}
+          <img
+            src="murmr-demo-logo-transparent.png"
+            className="absolute top-8 left-8 h-20 object-cover transition-transform duration-300 hover:scale-110"
+          />
+
         <div className="flex flex-col items-center text-center gap-6">
           
           {/* Title */}
