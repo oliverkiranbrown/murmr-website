@@ -82,7 +82,7 @@ export default function ShareSection() {
         Share murmr
       </p>
 
-      <div className="flex gap-2 justify-center w-full">
+      <div className="flex flex-wrap gap-2 justify-center w-full">
 
         <ShareButton onClick={copyLink} active={copied}>
           <span>{copied ? '✓' : '⎘'}</span>

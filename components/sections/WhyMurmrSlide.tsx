@@ -32,11 +32,21 @@ export default function WhyMurmrSlide() {
             <p className="font-bold">Non-hierarchical</p>
           </div>
 
-          <img
-            src="murmuration.jpg"
-            alt="A murmuration of starlings in flight"
-            className="w-full max-w-xs sm:max-w-lg h-auto mx-auto rounded-lg"
-          />
+          <figure className="w-full max-w-xs sm:max-w-lg mx-auto">
+            <img
+              src="murmuration.jpg"
+              alt="A murmuration of starlings in flight"
+              className="w-full h-auto"
+            />
+            <figcaption className="text-center text-xs text-zinc-400 font-mono-regular mt-1.5">
+              © <a
+                href="https://sorensolkaer.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-zinc-600 transition-colors underline underline-offset-2"
+              >Søren Solkær</a>
+            </figcaption>
+          </figure>
 
           {/* Another column of words */}
           <div className="flex flex-wrap justify-center gap-4 sm:gap-12">
@@ -48,7 +58,10 @@ export default function WhyMurmrSlide() {
         </div>
 
         {/* Scroll down to continue */}
-        <div className="flex flex-row items-center gap-2 sm:gap-6 mt-4 sm:mt-16 mb-4 sm:mb-0">
+        <button
+          onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
+          className="flex flex-row items-center gap-2 sm:gap-6 mt-4 sm:mt-16 mb-4 sm:mb-0 cursor-pointer hover:opacity-70 transition-opacity"
+        >
 
           <img
             src="arrow-down.svg"
@@ -66,7 +79,7 @@ export default function WhyMurmrSlide() {
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
 
-        </div>
+        </button>
 
       </div>
     </Slide>

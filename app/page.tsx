@@ -7,6 +7,7 @@ import CommunitiesSlide from '@/components/sections/CommunitiesSlide'
 import DifferenceSlide from '@/components/sections/DifferenceSlide'
 import WhyMurmrSlide from '@/components/sections/WhyMurmrSlide'
 import WaitlistSlide from '@/components/sections/WaitlistSlide'
+import SignupModal from '@/components/SignupModal'
 
 const SLIDES = [
   { id: 'hero', label: 'Home' },
@@ -20,15 +21,19 @@ const SLIDES = [
 
 export default function Home() {
   return (
-    <SlideContainer>
-      <SlideNav slides={SLIDES} />
-      <HeroSlide />
-      <ProblemSlide />
-      <SolutionSlide />
-      <CommunitiesSlide />
-      <DifferenceSlide />
-      <WhyMurmrSlide />
-      <WaitlistSlide />
-    </SlideContainer>
+    <>
+      <SlideContainer>
+        <SlideNav slides={SLIDES} />
+        <HeroSlide />
+        <ProblemSlide />
+        <SolutionSlide />
+        <CommunitiesSlide />
+        <DifferenceSlide />
+        <WhyMurmrSlide />
+        <WaitlistSlide />
+      </SlideContainer>
+      {/* Global signup modal — rendered outside the scroll container so it sits above everything */}
+      <SignupModal />
+    </>
   )
 }

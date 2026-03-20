@@ -1,14 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import HomeLink from "@/components/HomeLink";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 
 export const metadata: Metadata = {
   title: "Murmr — Social media that wants to get you off your phone",
-  description: "Murmr is a non-profit, co-op owned social platform built around real-world connection. No data harvesting, no doomscrolling — just an easier way to see your friends.",
+  description: "Murmr is a non-profit, co-op owned social infrastructure, designed to get you off your phone, back into the real world, connecting you with the people you care about.",
   openGraph: {
     title: "Murmr — Social media that wants to get you off your phone",
-    description: "Murmr is a non-profit, co-op owned social platform built around real-world connection. No data harvesting, no doomscrolling — just an easier way to see your friends.",
+    description: "Murmr is a non-profit, co-op owned social infrastructure, designed to get you off your phone, back into the real world, connecting you with the people you care about.",
     type: "website",
   },
 };

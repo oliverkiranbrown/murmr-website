@@ -51,6 +51,18 @@ export default function CommunitiesSlide() {
           </div>
         </div>
 
+        {/* Scroll down to continue */}
+        <button
+          onClick={() => document.getElementById('difference')?.scrollIntoView({ behavior: 'smooth' })}
+          className="flex flex-row items-center gap-2 sm:gap-6 mt-8 sm:mt-16 cursor-pointer hover:opacity-70 transition-opacity"
+        >
+          <img src="arrow-down.svg" alt="" className="w-6 sm:w-20 h-auto object-cover shrink-0" />
+          <p className="text-sm sm:text-2xl font-mono-regular font-semibold text-center">
+            But wait, there's more...
+          </p>
+          <img src="arrow-down.svg" alt="" className="w-6 sm:w-20 h-auto object-cover shrink-0" />
+        </button>
+
       </div>
     </Slide>
   )

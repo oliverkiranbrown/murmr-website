@@ -142,7 +142,10 @@ export default function SolutionSlide() {
         </div>
 
         {/* Scroll down to continue */}
-        <div className="flex flex-row items-center gap-2 sm:gap-6 mt-8 sm:mt-24">
+        <button
+          onClick={() => document.getElementById('communities')?.scrollIntoView({ behavior: 'smooth' })}
+          className="flex flex-row items-center gap-2 sm:gap-6 mt-8 sm:mt-24 cursor-pointer hover:opacity-70 transition-opacity"
+        >
 
           <img
             src="arrow-down.svg"
@@ -160,7 +163,7 @@ export default function SolutionSlide() {
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
 
-        </div>
+        </button>
 
       </div>
     </Slide>

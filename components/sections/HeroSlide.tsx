@@ -27,7 +27,7 @@ export default function HeroSlide() {
         </p>
 
         {/* Four columns */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-start mt-2 sm:mt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 items-start mt-2 sm:mt-6">
 
           {/* Non-profit */}
           <div className="flex flex-col items-center gap-1">
@@ -79,16 +79,19 @@ export default function HeroSlide() {
 
         </div>
 
-        {/* CTA */}
+        {/* CTA — clear blue link to open signup modal */}
         <button
-          onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
-          className="font-mono-regular text-sm text-zinc-400 hover:text-zinc-600 underline underline-offset-4 transition-colors duration-200 py-4 px-6 sm:p-10"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-signup'))}
+          className="font-mono-regular text-sm text-blue-500 hover:text-blue-700 underline underline-offset-4 transition-colors duration-200 py-4 px-6 sm:p-10"
         >
           🕊️ Sign up for early access 🕊️
         </button>
 
         {/* Scroll down to continue */}
-        <div className="flex flex-row items-center gap-2 sm:gap-6 mb-6 sm:mb-0 sm:mt-6">
+        <button
+          onClick={() => document.getElementById('problem')?.scrollIntoView({ behavior: 'smooth' })}
+          className="flex flex-row items-center gap-2 sm:gap-6 mb-6 sm:mb-0 sm:mt-6 cursor-pointer hover:opacity-70 transition-opacity"
+        >
 
           <img
             src="arrow-down.svg"
@@ -106,7 +109,7 @@ export default function HeroSlide() {
             className="w-6 sm:w-20 h-full object-cover shrink-0"
           />
 
-        </div>
+        </button>
 
       </div>
     </Slide>
