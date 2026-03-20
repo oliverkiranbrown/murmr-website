@@ -7,10 +7,10 @@ export default function CommunitiesSlide() {
   const { ref, isInView } = useSlideInView()
 
   return (
-    <Slide id="communities">
+    <Slide id="communities" overflowing>
       <div
         ref={ref}
-        className={`flex flex-col items-center gap-6 px-4 sm:px-6 w-full max-w-2xl transition-all duration-[600ms] ease-out ${
+        className={`flex flex-col items-center gap-5 sm:gap-6 py-8 sm:py-16 px-4 sm:px-6 w-full max-w-2xl my-auto transition-all duration-[600ms] ease-out ${
           isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -27,29 +27,24 @@ export default function CommunitiesSlide() {
         </h2>
 
         {/* Three paragraphs going down the screen */}
-        <div className="flex flex-col gap-6 w-full">
+        <div className="flex flex-col gap-5 sm:gap-6 w-full mt-2 sm:mt-6">
 
           {/* First paragraph (skewed left) */}
-          <div className="flex justify-start mt-6">
-
+          <div className="flex justify-start">
             <p className="max-w-md w-full">
-              With a popular enough platform, Murmr will launch its community wing, reconnecting us to the neigbours around us.
+              With a popular enough platform, Murmr will launch its community wing, reconnecting us to the neighbours around us.
             </p>
-
           </div>
 
           {/* Second paragraph (skewed right) */}
           <div className="flex sm:justify-end">
-
             <p className="max-w-md w-full">
               Instead of needing to find or start a Facebook group, or something at a local community centre (if austerity has left any standing), Murmr allows decentralised community organising.
             </p>
-
           </div>
 
           {/* Third paragraph (skewed left) */}
           <div className="flex justify-start">
-
             <p className="w-full">
               Families could plan sports days at the park, 5 footy hopefuls could put out the word for 5 strangers for a five-a-side, street parties and community clean-up actions could be shared on a platform everybody is already using!
             </p>

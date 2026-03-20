@@ -17,12 +17,14 @@ export default function WaitlistSlide() {
     initialState
   )
 
-  const [showResult, setShowResult] = useState(false)
+  const [showModal, setShowModal] = useState(false)
+  const [showErrorToast, setShowErrorToast] = useState(false)
   const [coopChecked, setCoopChecked] = useState(false)
   const [contactError, setContactError] = useState(false)
 
   useEffect(() => {
-    if (state?.success || state?.error) setShowResult(true)
+    if (state?.success) setShowModal(true)
+    if (state?.error) setShowErrorToast(true)
   }, [state])
 
   const { ref, isInView } = useSlideInView()
@@ -53,14 +55,15 @@ export default function WaitlistSlide() {
   }, [])
 
   return (
-    // Manually construct the slide so Footer can sit outside the scroll area
+    // Manually construct the slide so Footer sits at the bottom of the scroll content
     <div ref={slideRef} id="waitlist" className="h-screen w-screen snap-start flex flex-col overflow-hidden">
 
-      {/* Scrollable form content */}
+      {/* Scrollable content — Footer lives inside here so it only appears when scrolled to the bottom */}
       <div ref={scrollAreaRef} className="flex-1 overflow-y-auto flex flex-col">
+
         <div
           ref={ref}
-          className={`flex flex-col items-center gap-6 py-12 px-4 sm:px-6 w-full max-w-2xl mx-auto my-auto transition-all duration-[600ms] ease-out ${
+          className={`flex flex-col items-center gap-6 py-8 sm:py-12 px-4 sm:px-6 w-full max-w-2xl mx-auto flex-1 transition-all duration-[600ms] ease-out ${
             isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
           }`}
         >
@@ -70,15 +73,15 @@ export default function WaitlistSlide() {
             Join the alpha waiting list!
           </h2>
 
-          <p className="mt-3">
-            Be the first to known when Murmr is ready to spread its wings. Oh, and why not get your friends to sign-up too?
+          <p className="mt-1">
+            Be the first to know when Murmr is ready to spread its wings. Oh, and why not get your friends to sign-up too?
           </p>
 
-          <div className="w-full max-w-md border border-zinc-300 rounded-xl p-6">
+          <div className="w-full max-w-md border border-zinc-300 rounded-xl p-5 sm:p-6">
             <FieldGroup className="space-y-1">
               <form
                 action={formAction}
-                className="space-y-6"
+                className="space-y-5 sm:space-y-6"
                 onSubmit={(e) => {
                   const form = e.currentTarget
                   const email = (form.elements.namedItem('email') as HTMLInputElement)?.value.trim()
@@ -163,7 +166,7 @@ export default function WaitlistSlide() {
                 )}
 
                 {/* Co-op interest checkbox */}
-                <div className="flex items-start gap-3 pt-2">
+                <div className="flex items-start gap-3 pt-1">
                   <input
                     type="checkbox"
                     name="coop_interest"
@@ -197,7 +200,7 @@ export default function WaitlistSlide() {
                 {/* Honeypot field */}
                 <input name="company" tabIndex={-1} className="hidden" />
 
-                <div className="flex justify-between pt-4 gap-6">
+                <div className="flex justify-between pt-3 gap-6">
                   <Button variant="outline" type="reset" onClick={() => setCoopChecked(false)}>
                     Reset
                   </Button>
@@ -212,36 +215,76 @@ export default function WaitlistSlide() {
 
           <ShareSection />
 
-          {/* Result toast — no backdrop */}
-          {showResult && (
-            <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-lg p-6 max-w-xs w-full">
-              <button
-                onClick={() => setShowResult(false)}
-                aria-label="Close"
-                className="absolute top-3 right-3 text-zinc-400 hover:text-black dark:hover:text-white"
-              >
-                ✕
-              </button>
-
-              {state?.success ? (
-                <>
-                  <p className="font-semibold">Thank you! 🎉</p>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">We'll be in touch soon.</p>
-                </>
-              ) : (
-                <>
-                  <p className="font-semibold">Something went wrong</p>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{state?.error}</p>
-                </>
-              )}
-            </div>
-          )}
-
         </div>
+
+        {/* Footer is inside the scroll area — only visible when scrolled to the very bottom */}
+        <Footer />
+
       </div>
 
-      {/* Footer pinned to the bottom of the slide */}
-      <Footer />
+      {/* ── Full-screen success modal ── */}
+      {showModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false) }}
+        >
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-8 max-w-sm w-full relative flex flex-col gap-5">
+
+            {/* Close button */}
+            <button
+              onClick={() => setShowModal(false)}
+              aria-label="Close"
+              className="absolute top-4 right-4 text-zinc-400 hover:text-black dark:hover:text-white text-xl leading-none"
+            >
+              ✕
+            </button>
+
+            {/* Celebration */}
+            <div className="text-center">
+              <div className="text-5xl mb-3">🎉</div>
+              <h3 className="font-serif-regular text-2xl font-bold mb-2 text-black dark:text-zinc-100">
+                You're in!
+              </h3>
+              <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+                Thanks for signing up to the Murmr alpha waiting list. We'll be in touch when the app is ready to fly.
+              </p>
+            </div>
+
+            {/* Share prompt */}
+            <div className="border-t border-zinc-200 dark:border-zinc-700 pt-5">
+              <p className="text-xs font-mono-regular text-zinc-500 text-center mb-4 tracking-widest uppercase">
+                Help us grow — spread the word
+              </p>
+              <ShareSection />
+            </div>
+
+            {/* Dismiss */}
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => setShowModal(false)}
+            >
+              Got it!
+            </Button>
+
+          </div>
+        </div>
+      )}
+
+      {/* Small error toast */}
+      {showErrorToast && (
+        <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-lg p-6 max-w-xs w-full">
+          <button
+            onClick={() => setShowErrorToast(false)}
+            aria-label="Close"
+            className="absolute top-3 right-3 text-zinc-400 hover:text-black dark:hover:text-white"
+          >
+            ✕
+          </button>
+          <p className="font-semibold">Something went wrong</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{state?.error}</p>
+        </div>
+      )}
 
     </div>
   )

@@ -10,7 +10,7 @@ export default function WhyMurmrSlide() {
     <Slide id="why" overflowing>
       <div
         ref={ref}
-        className={`flex flex-col items-center gap-6 py-12 px-4 sm:px-6 w-full max-w-2xl my-auto transition-all duration-[600ms] ease-out ${
+        className={`flex flex-col items-center gap-4 sm:gap-6 py-8 sm:py-12 px-4 sm:px-6 w-full max-w-2xl my-auto transition-all duration-[600ms] ease-out ${
           isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -22,64 +22,38 @@ export default function WhyMurmrSlide() {
         </h2>
 
         {/* Why choose murmr? */}
-        <div className="flex flex-col items-center justify-center gap-6 mt-6">
+        <div className="flex flex-col items-center justify-center gap-4 sm:gap-6 mt-2 sm:mt-6">
 
           {/* Column of words */}
-          <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
-
-            <p className="font-bold">
-              Decentralised
-            </p>
-
-            <p className="font-bold">
-              Organic
-            </p>
-
-            <p className="font-bold">
-              Social
-            </p>
-
-            <p className="font-bold">
-              Non-hierarchical
-            </p>
-
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-12">
+            <p className="font-bold">Decentralised</p>
+            <p className="font-bold">Organic</p>
+            <p className="font-bold">Social</p>
+            <p className="font-bold">Non-hierarchical</p>
           </div>
 
           <img
             src="murmuration.jpg"
             alt="A murmuration of starlings in flight"
-            className="w-full max-w-lg h-auto mx-auto"
+            className="w-full max-w-xs sm:max-w-lg h-auto mx-auto rounded-lg"
           />
 
           {/* Another column of words */}
-          <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
-
-            <p className="font-bold">
-              Collective
-            </p>
-
-            <p className="font-bold">
-              Neutral
-            </p>
-
-            <p className="font-bold">
-              Beautiful
-            </p>
-
-            <p className="font-bold">
-              A new dawn for the internet
-            </p>
-
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-12">
+            <p className="font-bold">Collective</p>
+            <p className="font-bold">Neutral</p>
+            <p className="font-bold">Beautiful</p>
+            <p className="font-bold">A new dawn for the internet</p>
           </div>
         </div>
 
         {/* Scroll down to continue */}
-        <div className="flex flex-row items-center gap-2 sm:gap-6 mt-8 sm:mt-16">
+        <div className="flex flex-row items-center gap-2 sm:gap-6 mt-4 sm:mt-16 mb-4 sm:mb-0">
 
           <img
             src="arrow-down.svg"
             alt=""
-            className="w-8 sm:w-20 h-auto object-cover shrink-0"
+            className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
 
           <p className="text-sm sm:text-2xl font-mono-regular font-semibold text-center">
@@ -89,7 +63,7 @@ export default function WhyMurmrSlide() {
           <img
             src="arrow-down.svg"
             alt=""
-            className="w-8 sm:w-20 h-auto object-cover shrink-0"
+            className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
 
         </div>
