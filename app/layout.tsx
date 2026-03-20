@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Footer from "@/components/footer";
-import Menu from "@/components/menu";
+import HomeLink from "@/components/HomeLink";
 import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: "Murmr",
-  description: "Actually social media",
+  title: "Murmr — Social media that wants to get you off your phone",
+  description: "Murmr is a non-profit, co-op owned social platform built around real-world connection. No data harvesting, no doomscrolling — just an easier way to see your friends.",
+  openGraph: {
+    title: "Murmr — Social media that wants to get you off your phone",
+    description: "Murmr is a non-profit, co-op owned social platform built around real-world connection. No data harvesting, no doomscrolling — just an easier way to see your friends.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -18,41 +21,22 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link
-          rel="icon.png"
-          href="/icon?<generated>"
-          type="image/<generated>"
-          sizes="<generated>"
-        />
+        <link rel="icon" href="/icon.png" type="image/png" />
       </head>
 
       <body
         className={`bg-soft-peach-50 antialiased overflow-x-hidden`}
       >
 
-        <Link href="/" className="absolute top-4 left-4 sm:top-8 sm:left-8">
+        <HomeLink className="fixed top-4 left-4 sm:top-8 sm:left-8 z-50">
           <img
             src="murmr-demo-logo-transparent.png"
+            alt="Murmr"
             className="h-12 sm:h-20 object-cover transition-transform duration-300 hover:scale-110"
           />
-        </Link>
-
-        <header className="w-full flex justify-between p-4 items-center">
-          {/* Need to add a logo here*/}
-          <h2 className="text-xl font-bold"></h2>
-          <nav className="hidden md:flex space-x-6">
-            <a href="/about">About</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-          </nav>
-          <div className="md:hidden">
-            <Menu />
-          </div>
-        </header>
+        </HomeLink>
 
         {children}
-
-        <Footer/>
 
       </body>
     </html>

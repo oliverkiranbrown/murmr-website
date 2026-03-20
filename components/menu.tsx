@@ -23,15 +23,9 @@ export default function Menu() {
       {/* Dropdown Menu */}
       {open && (
         <div className="absolute right-0 mt-2 w-40 bg-white border border-border rounded-md shadow-lg z-50">
-          <a href="/about">
-            <a className="block px-4 py-2 hover:bg-soft-peach-100">About</a>
-          </a>
-          <a href="/privacy">
-            <a className="block px-4 py-2 hover:bg-soft-peach-100">Privacy</a>
-          </a>
-          <a href="/terms">
-            <a className="block px-4 py-2 hover:bg-soft-peach-100">Terms</a>
-          </a>
+          <a href="/about" className="block px-4 py-2 hover:bg-soft-peach-100">About</a>
+          <a href="/privacy" className="block px-4 py-2 hover:bg-soft-peach-100">Privacy</a>
+          <a href="/terms" className="block px-4 py-2 hover:bg-soft-peach-100">Terms</a>
         </div>
       )}
     </div>
