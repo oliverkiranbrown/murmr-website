@@ -10,7 +10,7 @@ export default function WhyMurmrSlide() {
     <Slide id="why" overflowing>
       <div
         ref={ref}
-        className={`flex flex-col items-center gap-4 sm:gap-6 py-8 sm:py-12 px-4 sm:px-6 w-full max-w-2xl my-auto transition-all duration-[600ms] ease-out ${
+        className={`flex flex-col items-center gap-4 sm:gap-6 py-12 sm:py-12 px-4 sm:px-6 w-full max-w-2xl my-auto transition-all duration-[600ms] ease-out ${
           isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
