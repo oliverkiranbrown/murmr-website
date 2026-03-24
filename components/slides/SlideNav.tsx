@@ -57,8 +57,8 @@ export default function SlideNav({ slides }: { slides: SlideNavItem[] }) {
         />
       </div>
 
-      {/* Dot nav — wrapped in a frosted-glass pill so it never overlaps content */}
-      <nav className="fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3
+      {/* Dot nav — hidden on mobile, visible on desktop */}
+      <nav className="hidden sm:flex fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-50 flex-col gap-3
                       bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md
                       rounded-full px-2 py-3 shadow-sm border border-white/50 dark:border-zinc-700/50">
         {slides.map(({ id, label }) => (

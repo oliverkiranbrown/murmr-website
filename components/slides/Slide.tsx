@@ -37,8 +37,8 @@ export default function Slide({ children, id, className = '', overflowing = fals
     <div
       ref={slideRef}
       id={id}
-      className={`h-screen w-screen snap-start flex flex-col items-center ${
-        overflowing ? 'justify-start overflow-y-auto' : 'justify-center'
+      className={`w-full sm:h-screen sm:w-screen sm:snap-start flex flex-col items-center ${
+        overflowing ? 'sm:justify-start sm:overflow-y-auto' : 'justify-center'
       } ${className}`}
     >
       {children}

@@ -1,6 +1,6 @@
 export default function SlideContainer({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 overflow-y-scroll snap-y snap-proximity sm:snap-mandatory z-10">
+    <div className="sm:fixed sm:inset-0 sm:overflow-y-scroll sm:snap-y sm:snap-mandatory sm:z-10">
       {children}
     </div>
   )

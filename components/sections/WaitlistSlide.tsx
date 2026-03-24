@@ -12,10 +12,10 @@ export default function WaitlistSlide() {
   const { ref, isInView } = useSlideInView()
 
   return (
-    <div id="waitlist" className="h-screen w-screen snap-start flex flex-col overflow-hidden">
+    <div id="waitlist" className="min-h-[100dvh] sm:h-screen w-full sm:w-screen sm:snap-start flex flex-col sm:overflow-hidden">
 
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto flex flex-col">
+      <div className="flex-1 sm:overflow-y-auto flex flex-col">
         <div
           ref={ref}
           className={`flex flex-col items-center text-center gap-6 px-4 sm:px-6 py-8 sm:py-12 w-full max-w-2xl mx-auto my-auto transition-all duration-[600ms] ease-out ${
