@@ -3,12 +3,31 @@
  * SYNAPSE_ADMIN_TOKEN is a secret and must not be exposed to the browser.
  */
 
+// Matches the Dart MurmrEvent.toJson() schema from the mobile app.
+export interface MurmrEventTime {
+  hour: number
+  minute: number
+}
+
+export interface MurmrEventLocation {
+  name?: string
+  [key: string]: unknown
+}
+
 export interface CoopMurmrEventContent {
+  version?: number
   title?: string
   description?: string
-  start_time?: string   // ISO 8601
-  end_time?: string     // ISO 8601
-  location?: string
+  location?: MurmrEventLocation | null
+  startDate?: number | null       // ms since epoch
+  startTime?: MurmrEventTime | null
+  endDate?: number | null         // ms since epoch
+  endTime?: MurmrEventTime | null
+  hasEndTime?: boolean
+  invitedUsers?: string[]
+  linkUrl?: string | null
+  linkLabel?: string | null
+  rsvpVisibility?: string | null
 }
 
 /**
