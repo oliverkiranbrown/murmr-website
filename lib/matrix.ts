@@ -10,8 +10,10 @@ export interface MurmrEventTime {
 }
 
 export interface MurmrEventLocation {
-  name?: string
-  [key: string]: unknown
+  displayName: string
+  lat: string   // stored as string — Matrix event content forbids JSON floats
+  lng: string
+  osmId?: string
 }
 
 export interface CoopMurmrEventContent {

@@ -1,11 +1,6 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import {
-  fetchMurmrEvent,
-  type CoopMurmrEventContent,
-  type MurmrEventTime,
-  type MurmrEventLocation,
-} from "@/lib/matrix"
+import { fetchMurmrEvent, type CoopMurmrEventContent, type MurmrEventTime, type MurmrEventLocation } from "@/lib/matrix"
 
 interface Props {
   params: Promise<{ roomId: string }>
@@ -44,9 +39,10 @@ function formatEventDateTime(
   return `${datePart} at ${h}:${m}`
 }
 
-function locationName(loc: MurmrEventLocation | null | undefined): string | null {
-  if (!loc) return null
-  return loc.name ?? null
+function locationMapUrl(loc: MurmrEventLocation): string {
+  // Link to OpenStreetMap centred on the coordinates.
+  // lat/lng are stored as strings in the Matrix event (floats are forbidden).
+  return `https://www.openstreetmap.org/?mlat=${encodeURIComponent(loc.lat)}&mlon=${encodeURIComponent(loc.lng)}&zoom=17`
 }
 
 export default async function EventPage({ params }: Props) {
@@ -70,7 +66,6 @@ export default async function EventPage({ params }: Props) {
     linkLabel,
   } = event as CoopMurmrEventContent
 
-  const locName = locationName(location)
   const startLabel = startDate != null ? formatEventDateTime(startDate, startTime) : null
   const endLabel =
     hasEndTime && endDate != null ? formatEventDateTime(endDate, endTime) : null
@@ -91,10 +86,15 @@ export default async function EventPage({ params }: Props) {
         </p>
       )}
 
-      {locName && (
-        <p className="font-sans-regular text-zinc-600 text-base sm:text-lg text-center">
-          {locName}
-        </p>
+      {location && (
+        <a
+          href={locationMapUrl(location)}
+          className="font-sans-regular text-zinc-600 text-base sm:text-lg text-center hover:text-black transition-colors underline"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {location.displayName}
+        </a>
       )}
 
       {description && (
