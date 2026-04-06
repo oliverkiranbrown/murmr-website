@@ -34,7 +34,7 @@ export default function WhyMurmrSlide() {
 
           <figure className="w-full max-w-xs sm:max-w-lg mx-auto">
             <img
-              src="murmuration.jpg"
+              src="/murmuration.jpg"
               alt="A murmuration of starlings in flight"
               className="w-full h-auto"
             />
@@ -64,7 +64,7 @@ export default function WhyMurmrSlide() {
         >
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
@@ -74,7 +74,7 @@ export default function WhyMurmrSlide() {
           </p>
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />

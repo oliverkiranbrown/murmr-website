@@ -45,7 +45,7 @@ export default function SolutionSlide() {
           </div>
 
           <img
-            src="calendar-search.svg"
+            src="/calendar-search.svg"
             alt=""
             className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto p-3 sm:p-8 order-first sm:order-last"
           />
@@ -56,7 +56,7 @@ export default function SolutionSlide() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-center mt-4 sm:mt-12">
 
           <img
-            src="friend-circle.svg"
+            src="/friend-circle.svg"
             alt=""
             className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto order-first"
           />
@@ -106,7 +106,7 @@ export default function SolutionSlide() {
           </div>
 
           <img
-            src="bffs.svg"
+            src="/bffs.svg"
             alt=""
             className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto order-first sm:order-last"
           />
@@ -116,7 +116,7 @@ export default function SolutionSlide() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-center mt-4 sm:mt-12">
 
           <img
-            src="distance.svg"
+            src="/distance.svg"
             alt=""
             className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto order-first"
           />
@@ -148,7 +148,7 @@ export default function SolutionSlide() {
         >
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
@@ -158,7 +158,7 @@ export default function SolutionSlide() {
           </p>
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />

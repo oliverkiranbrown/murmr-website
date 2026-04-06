@@ -32,7 +32,7 @@ export default function HeroSlide() {
           {/* Non-profit */}
           <div className="flex flex-col items-center gap-1">
             <img
-              src="pig.svg"
+              src="/pig.svg"
               alt=""
               className="w-14 sm:w-20 h-auto"
             />
@@ -44,7 +44,7 @@ export default function HeroSlide() {
           {/* Worker and user owned */}
           <div className="flex flex-col items-center gap-1">
             <img
-              src="vote.svg"
+              src="/vote.svg"
               alt=""
               className="w-14 sm:w-20 h-auto object-cover"
             />
@@ -56,7 +56,7 @@ export default function HeroSlide() {
           {/* Anti-surveillance capitalism */}
           <div className="flex flex-col items-center gap-1">
             <img
-              src="spy.svg"
+              src="/spy.svg"
               alt=""
               className="w-14 sm:w-20 h-auto object-cover"
             />
@@ -68,7 +68,7 @@ export default function HeroSlide() {
           {/* About actual human connection */}
           <div className="flex flex-col items-center gap-1">
             <img
-              src="mates.svg"
+              src="/mates.svg"
               alt=""
               className="w-14 sm:w-20 h-auto object-cover"
             />
@@ -94,7 +94,7 @@ export default function HeroSlide() {
         >
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-full object-cover shrink-0"
           />
@@ -104,7 +104,7 @@ export default function HeroSlide() {
           </p>
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-full object-cover shrink-0"
           />
