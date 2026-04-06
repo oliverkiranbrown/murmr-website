@@ -16,6 +16,12 @@ export interface MurmrEventLocation {
   osmId?: string
 }
 
+export interface MurmrProfile {
+  userId: string
+  displayName?: string | null
+  avatarUrl?: string | null
+}
+
 export interface CoopMurmrEventContent {
   version?: number
   title?: string
@@ -26,37 +32,46 @@ export interface CoopMurmrEventContent {
   endDate?: number | null         // ms since epoch
   endTime?: MurmrEventTime | null
   hasEndTime?: boolean
-  invitedUsers?: string[]
+  invitedUsers?: MurmrProfile[]
+  acceptedUsers?: MurmrProfile[]
+  declinedUsers?: MurmrProfile[]
   linkUrl?: string | null
   linkLabel?: string | null
-  rsvpVisibility?: string | null
+  rsvpVisibility?: boolean | null
 }
 
 /**
- * Validate a Matrix room ID to prevent SSRF.
- * Format: !<opaque_localpart>:<server_name>
- * Reject anything with whitespace, control chars, or path-traversal sequences.
+ * Validate a Matrix room localpart to prevent SSRF.
+ * The localpart is the opaque string between ! and : in a Matrix room ID.
+ * Reject anything with whitespace, control chars, path-traversal, or structural
+ * Matrix characters (! and :).
  */
-function isValidRoomId(roomId: string): boolean {
-  if (roomId.length < 3 || roomId.length > 255) return false
-  // Must start with !, then localpart, colon, server name (hostname + optional port)
-  return /^![A-Za-z0-9._~!$&'()*+,;=@%:-]+:[A-Za-z0-9.-]+(:\d{1,5})?$/.test(roomId)
+function isValidRoomLocalpart(localpart: string): boolean {
+  if (localpart.length < 1 || localpart.length > 200) return false
+  return /^[A-Za-z0-9._~$&'()*+,;=@%-]+$/.test(localpart)
 }
 
 /**
  * Fetch the coop.murmr.event state from a Matrix room via the Synapse admin API.
  *
+ * Accepts the bare room localpart (the part between ! and : in the full Matrix
+ * room ID). The server name is inferred from MATRIX_SERVER_NAME (defaults to
+ * "murmr.coop"), so the full room ID becomes !{localpart}:{serverName}.
+ *
  * Uses SYNAPSE_ADMIN_URL (defaults to https://matrix.murmr.coop) so deployments
  * behind a reverse proxy can point this at an internal address, keeping the admin
  * API off the public internet entirely.
  *
- * Returns null if the room does not exist, the event is absent, or the roomId
+ * Returns null if the room does not exist, the event is absent, or the localpart
  * is invalid. Throws only on unexpected server errors.
  */
 export async function fetchMurmrEvent(
-  roomId: string
+  localpart: string
 ): Promise<CoopMurmrEventContent | null> {
-  if (!isValidRoomId(roomId)) return null
+  if (!isValidRoomLocalpart(localpart)) return null
+
+  const serverName = process.env.MATRIX_SERVER_NAME ?? "murmr.coop"
+  const decoded = `!${localpart}:${serverName}`
 
   const token = process.env.SYNAPSE_ADMIN_TOKEN
   if (!token) throw new Error("SYNAPSE_ADMIN_TOKEN is not set")
@@ -67,7 +82,7 @@ export async function fetchMurmrEvent(
       ""
     )
 
-  const url = `${baseUrl}/_synapse/admin/v1/rooms/${encodeURIComponent(roomId)}/state`
+  const url = `${baseUrl}/_synapse/admin/v1/rooms/${encodeURIComponent(decoded)}/state`
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },

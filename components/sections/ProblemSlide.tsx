@@ -28,7 +28,7 @@ export default function ProblemSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="steal.svg"
+              src="/steal.svg"
               alt=""
               className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto p-3 sm:p-10"
             />
@@ -51,7 +51,7 @@ export default function ProblemSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="argument.svg"
+              src="/argument.svg"
               alt=""
               className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto p-3 sm:p-10"
             />
@@ -74,7 +74,7 @@ export default function ProblemSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="thinking.svg"
+              src="/thinking.svg"
               alt=""
               className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto p-3 sm:p-10"
             />
@@ -97,7 +97,7 @@ export default function ProblemSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="baby-poo.svg"
+              src="/baby-poo.svg"
               alt=""
               className="w-full h-auto max-w-[160px] sm:max-w-full mx-auto p-3 sm:p-10"
             />
@@ -125,7 +125,7 @@ export default function ProblemSlide() {
         >
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-full object-cover shrink-0"
           />
@@ -135,7 +135,7 @@ export default function ProblemSlide() {
           </p>
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-full object-cover shrink-0"
           />

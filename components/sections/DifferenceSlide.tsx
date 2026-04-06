@@ -28,7 +28,7 @@ export default function DifferenceSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="pig.svg"
+              src="/pig.svg"
               alt=""
               className="w-16 sm:w-20 h-auto"
             />
@@ -51,7 +51,7 @@ export default function DifferenceSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="vote.svg"
+              src="/vote.svg"
               alt=""
               className="w-16 sm:w-20 h-auto"
             />
@@ -74,7 +74,7 @@ export default function DifferenceSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="spy.svg"
+              src="/spy.svg"
               alt=""
               className="w-16 sm:w-20 h-auto"
             />
@@ -97,7 +97,7 @@ export default function DifferenceSlide() {
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4 sm:mt-12">
 
             <img
-              src="mates.svg"
+              src="/mates.svg"
               alt=""
               className="w-16 sm:w-20 h-auto"
             />
@@ -123,7 +123,7 @@ export default function DifferenceSlide() {
         >
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />
@@ -133,7 +133,7 @@ export default function DifferenceSlide() {
           </p>
 
           <img
-            src="arrow-down.svg"
+            src="/arrow-down.svg"
             alt=""
             className="w-6 sm:w-20 h-auto object-cover shrink-0"
           />

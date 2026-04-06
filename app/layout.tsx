@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="icon.png" type="image/png" />
+        <link rel="icon" href="/icon.png" type="image/png" />
       </head>
 
       <body
@@ -36,7 +36,7 @@ export default function RootLayout({
 
         <HomeLink className="fixed top-4 left-4 sm:top-8 sm:left-8 z-50">
           <img
-            src="murmr-demo-logo-transparent.png"
+            src="/murmr-demo-logo-transparent.png"
             alt="Murmr"
             className="h-12 sm:h-20 object-cover transition-transform duration-300 hover:scale-110"
           />
