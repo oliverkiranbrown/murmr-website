@@ -8,6 +8,7 @@ import {
   type MurmrEventLocation,
   type MurmrProfile,
 } from "@/lib/matrix"
+import EventRsvpSection from "@/components/EventRsvpSection"
 
 // ── Tile math (Web Mercator) ─────────────────────────────────────────────────
 
@@ -379,6 +380,10 @@ export default async function EventPage({ params }: Props) {
             {linkLabel ?? linkUrl}
           </a>
         )}
+
+        {/* RSVP */}
+        <hr className="border-soft-peach-200" />
+        <EventRsvpSection />
 
         {/* Back */}
         <div className="flex justify-center pt-4">
