@@ -51,6 +51,66 @@ function isValidRoomLocalpart(localpart: string): boolean {
   return /^[A-Za-z0-9._~$&'()*+,;=@%-]+$/.test(localpart)
 }
 
+export interface ExternalRsvpContent {
+  phoneNumber: string
+  displayName: string
+  status: "accepted" | "declined"
+  rsvpAt: number
+}
+
+/**
+ * Write a coop.murmr.external_rsvp state event to a Matrix room on behalf of
+ * the hookshot bot, using the application service token.
+ *
+ * Returns true on success, throws on unexpected server error, returns false if
+ * the room or token is invalid (4xx responses).
+ */
+export async function writeExternalRsvp(
+  localpart: string,
+  phone: string,
+  displayName: string,
+  status: "accepted" | "declined"
+): Promise<boolean> {
+  if (!isValidRoomLocalpart(localpart)) return false
+
+  const token = process.env.HOOKSHOT_AS_TOKEN
+  if (!token) throw new Error("HOOKSHOT_AS_TOKEN is not set")
+
+  const serverName = process.env.MATRIX_SERVER_NAME ?? "murmr.coop"
+  const botUserId = process.env.MATRIX_BOT_USER_ID ?? `@hookshot:${serverName}`
+  const baseUrl = (process.env.SYNAPSE_ADMIN_URL ?? "https://matrix.murmr.coop").replace(/\/$/, "")
+
+  const roomId = `!${localpart}:${serverName}`
+  const encodedRoomId = encodeURIComponent(roomId)
+  const encodedStateKey = encodeURIComponent(phone)
+  const encodedUserId = encodeURIComponent(botUserId)
+
+  const url = `${baseUrl}/_matrix/client/v3/rooms/${encodedRoomId}/state/coop.murmr.external_rsvp/${encodedStateKey}?user_id=${encodedUserId}`
+
+  const content: ExternalRsvpContent = {
+    phoneNumber: phone,
+    displayName,
+    status,
+    rsvpAt: Date.now(),
+  }
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(content),
+  })
+
+  if (res.status >= 500) {
+    const text = await res.text()
+    throw new Error(`Matrix homeserver error ${res.status}: ${text}`)
+  }
+
+  return res.ok
+}
+
 /**
  * Fetch the coop.murmr.event state from a Matrix room via the Synapse admin API.
  *
