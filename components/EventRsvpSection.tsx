@@ -1,20 +1,22 @@
 'use client'
 
 import { useActionState, useRef, useState } from 'react'
-import { rsvpEvent, type RsvpState } from '@/app/actions/rsvp_event'
+import type { RsvpState } from '@/app/actions/rsvp_event'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 
 const initialState: RsvpState = { success: false }
 
+type RsvpAction = (_prevState: RsvpState, formData: FormData) => Promise<RsvpState>
+
 // ── Modal ────────────────────────────────────────────────────────────────────
 
-function RsvpModal({ onClose }: { onClose: () => void }) {
+function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: RsvpAction }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [phoneError, setPhoneError] = useState(false)
   const [state, formAction, isPending] = useActionState<RsvpState, FormData>(
-    rsvpEvent,
+    rsvpAction,
     initialState
   )
 
@@ -147,7 +149,7 @@ function RsvpModal({ onClose }: { onClose: () => void }) {
 
 // ── Section ──────────────────────────────────────────────────────────────────
 
-export default function EventRsvpSection() {
+export default function EventRsvpSection({ rsvpAction }: { rsvpAction: RsvpAction }) {
   const [modalOpen, setModalOpen] = useState(false)
 
   function handleInApp() {
@@ -195,7 +197,7 @@ export default function EventRsvpSection() {
         </div>
       </section>
 
-      {modalOpen && <RsvpModal onClose={() => setModalOpen(false)} />}
+      {modalOpen && <RsvpModal onClose={() => setModalOpen(false)} rsvpAction={rsvpAction} />}
     </>
   )
 }
