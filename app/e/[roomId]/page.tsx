@@ -3,7 +3,9 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import {
   fetchMurmrEvent,
+  fetchExternalRsvps,
   type CoopMurmrEventContent,
+  type ExternalRsvpContent,
   type MurmrEventTime,
   type MurmrEventLocation,
   type MurmrProfile,
@@ -219,8 +221,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { roomId } = await params
-  const event: CoopMurmrEventContent | null = await fetchMurmrEvent(roomId)
-  console.log(JSON.stringify(event, null, 2))
+  const [event, externalRsvps]: [CoopMurmrEventContent | null, ExternalRsvpContent[]] =
+    await Promise.all([fetchMurmrEvent(roomId), fetchExternalRsvps(roomId)])
 
   if (!event) notFound()
 
@@ -255,8 +257,14 @@ export default async function EventPage({ params }: Props) {
     !isNaN(mapLat) &&
     !isNaN(mapLng)
 
+  const webAccepted: MurmrProfile[] = externalRsvps
+    .filter((r) => r.status === "accepted")
+    .map((r) => ({ userId: r.phoneNumber, displayName: r.displayName || r.phoneNumber }))
+
+  const allAccepted = [...acceptedUsers, ...webAccepted]
+
   const hasRsvp =
-    acceptedUsers.length > 0 || invitedUsers.length > 0 || declinedUsers.length > 0
+    allAccepted.length > 0 || invitedUsers.length > 0 || declinedUsers.length > 0
 
   return (
     <main className="min-h-screen bg-soft-peach-50">
@@ -347,7 +355,7 @@ export default async function EventPage({ params }: Props) {
               <div className="flex flex-col gap-5">
                 <RsvpGroup
                   label="Going"
-                  users={acceptedUsers}
+                  users={allAccepted}
                   labelColor="#e48a1b"
                   pillBorder="#eaa148"
                 />

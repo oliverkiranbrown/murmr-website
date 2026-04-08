@@ -165,3 +165,47 @@ export async function fetchMurmrEvent(
 
   return (eventState?.content as CoopMurmrEventContent) ?? null
 }
+
+/**
+ * Fetch all coop.murmr.external_rsvp state events from a Matrix room via the
+ * Synapse admin API. Returns an array of accepted/declined web RSVPs.
+ *
+ * The admin API URL is the same as fetchMurmrEvent — Next.js deduplicates the
+ * fetch within a single render, so calling both functions in parallel costs one
+ * HTTP request.
+ */
+export async function fetchExternalRsvps(
+  localpart: string
+): Promise<ExternalRsvpContent[]> {
+  if (!isValidRoomLocalpart(localpart)) return []
+
+  const serverName = process.env.MATRIX_SERVER_NAME ?? "murmr.coop"
+  const decoded = `!${localpart}:${serverName}`
+
+  const token = process.env.SYNAPSE_ADMIN_TOKEN
+  if (!token) throw new Error("SYNAPSE_ADMIN_TOKEN is not set")
+
+  const baseUrl =
+    (process.env.SYNAPSE_ADMIN_URL ?? "https://matrix.murmr.coop").replace(
+      /\/$/,
+      ""
+    )
+
+  const url = `${baseUrl}/_synapse/admin/v1/rooms/${encodeURIComponent(decoded)}/state`
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    next: { revalidate: 60 },
+  })
+
+  if (!res.ok) return []
+
+  const body = (await res.json()) as {
+    state: Array<{ type: string; state_key: string; content: unknown }>
+  }
+
+  return body.state
+    .filter((e) => e.type === "coop.murmr.external_rsvp")
+    .map((e) => e.content as ExternalRsvpContent)
+    .filter((c) => c.phoneNumber && c.status)
+}
