@@ -4,11 +4,11 @@ import type { Metadata } from "next"
 import {
   fetchMurmrEvent,
   fetchExternalRsvps,
-  type CoopMurmrEventContent,
   type ExternalRsvpContent,
   type MurmrEventTime,
   type MurmrEventLocation,
   type MurmrProfile,
+  type MurmrEventResult,
 } from "@/lib/matrix"
 import { rsvpEvent } from "@/app/actions/rsvp_event"
 import EventRsvpSection from "@/components/EventRsvpSection"
@@ -209,11 +209,11 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { roomId } = await params
-  const event = await fetchMurmrEvent(roomId)
-  if (!event) return { title: "Event not found — Murmr" }
+  const result = await fetchMurmrEvent(roomId)
+  if (!result) return { title: "Event not found — Murmr" }
   return {
-    title: event.title ? `${event.title} — Murmr` : "Murmr Event",
-    description: event.description ?? undefined,
+    title: result.event.title ? `${result.event.title} — Murmr` : "Murmr Event",
+    description: result.event.description ?? undefined,
   }
 }
 
@@ -221,10 +221,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { roomId } = await params
-  const [event, externalRsvps]: [CoopMurmrEventContent | null, ExternalRsvpContent[]] =
+  const [result, externalRsvps]: [MurmrEventResult | null, ExternalRsvpContent[]] =
     await Promise.all([fetchMurmrEvent(roomId), fetchExternalRsvps(roomId)])
 
-  if (!event) notFound()
+  if (!result) notFound()
+
+  const { event, organiserNames } = result
 
   const {
     title,
@@ -241,7 +243,7 @@ export default async function EventPage({ params }: Props) {
     linkUrl,
     linkLabel,
     rsvpVisibility,
-  } = event as CoopMurmrEventContent
+  } = event
 
   const startLabel = startDate != null ? formatDateTime(startDate, startTime) : null
   const endLabel =
@@ -280,6 +282,13 @@ export default async function EventPage({ params }: Props) {
           <h1 className="font-serif-regular text-4xl sm:text-5xl text-alabaster-grey-900 text-center leading-tight">
             {title}
           </h1>
+        )}
+
+        {/* Organiser */}
+        {organiserNames.length > 0 && (
+          <p className="font-sans-regular text-sm text-alabaster-grey-400 text-center">
+            Organised by {organiserNames.join(", ")}
+          </p>
         )}
 
         {/* Description */}
