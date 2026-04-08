@@ -38,6 +38,14 @@ export interface CoopMurmrEventContent {
   linkUrl?: string | null
   linkLabel?: string | null
   rsvpVisibility?: boolean | null
+  /** Matrix user IDs of the event organiser(s). Added in app version 2. */
+  organisers?: string[]
+}
+
+export interface MurmrEventResult {
+  event: CoopMurmrEventContent
+  /** Resolved display names for the organiser(s), ready to render. */
+  organiserNames: string[]
 }
 
 /**
@@ -127,7 +135,7 @@ export async function writeExternalRsvp(
  */
 export async function fetchMurmrEvent(
   localpart: string
-): Promise<CoopMurmrEventContent | null> {
+): Promise<MurmrEventResult | null> {
   if (!isValidRoomLocalpart(localpart)) return null
 
   const serverName = process.env.MATRIX_SERVER_NAME ?? "murmr.coop"
@@ -163,7 +171,39 @@ export async function fetchMurmrEvent(
       e.state_key === "coop.murmr.event.type"
   )
 
-  return (eventState?.content as CoopMurmrEventContent) ?? null
+  if (!eventState) return null
+
+  const event = eventState.content as CoopMurmrEventContent
+
+  // Resolve organiser Matrix IDs to display names.
+  // Prefer the `organisers` field added in app v2; fall back to the
+  // `creator` field in the immutable m.room.create event for older rooms.
+  let organiserIds: string[] = []
+  if (Array.isArray(event.organisers) && event.organisers.length > 0) {
+    organiserIds = event.organisers
+  } else {
+    const createEvent = body.state.find((e) => e.type === "m.room.create")
+    const creator = (createEvent?.content as { creator?: string } | undefined)
+      ?.creator
+    if (creator) organiserIds = [creator]
+  }
+
+  // Look up each organiser's display name from their m.room.member state event.
+  // The organiser is always a joined member so their state event is present.
+  const memberMap = new Map(
+    body.state
+      .filter((e) => e.type === "m.room.member")
+      .map((e) => [
+        e.state_key,
+        (e.content as { displayname?: string }).displayname,
+      ])
+  )
+
+  const organiserNames = organiserIds.map(
+    (id) => memberMap.get(id) ?? id // fall back to raw Matrix ID if no displayname
+  )
+
+  return { event, organiserNames }
 }
 
 /**
