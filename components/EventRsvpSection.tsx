@@ -1,6 +1,52 @@
 'use client'
 
 import { useActionState, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+
+// ── Confetti burst ────────────────────────────────────────────────────────────
+
+const CONFETTI = [
+  { angle: -80, dist: 52, color: '#f9c86c', size: 5 },
+  { angle: -45, dist: 62, color: '#f4d0a4', size: 7 },
+  { angle: -10, dist: 48, color: '#f7b53b', size: 5 },
+  { angle: 25,  dist: 58, color: '#fbda9d', size: 6 },
+  { angle: 60,  dist: 50, color: '#f5a30a', size: 4 },
+  { angle: 95,  dist: 56, color: '#f9c86c', size: 7 },
+  { angle: 130, dist: 46, color: '#f4d0a4', size: 5 },
+  { angle: 165, dist: 60, color: '#f7b53b', size: 6 },
+  { angle: 200, dist: 50, color: '#fbda9d', size: 4 },
+  { angle: 235, dist: 54, color: '#f9c86c', size: 5 },
+  { angle: 270, dist: 44, color: '#f5a30a', size: 7 },
+  { angle: 305, dist: 58, color: '#f4d0a4', size: 5 },
+]
+
+function ConfettiBurst() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
+      {CONFETTI.map((p, i) => {
+        const rad = (p.angle * Math.PI) / 180
+        const tx = Math.cos(rad) * p.dist
+        const ty = Math.sin(rad) * p.dist
+        return (
+          <div
+            key={i}
+            className="confetti-piece absolute rounded-full"
+            style={{
+              width: p.size,
+              height: p.size,
+              background: p.color,
+              top: '38%',
+              left: '50%',
+              '--tx': `${tx}px`,
+              '--ty': `${ty}px`,
+              animationDelay: `${i * 0.018}s`,
+            } as CSSProperties}
+          />
+        )
+      })}
+    </div>
+  )
+}
 import type { RsvpState } from '@/app/actions/rsvp_event'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,22 +68,17 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 pt-6"
-      style={{ background: "oklch(8% 0.01 50 / 0.62)", backdropFilter: "blur(4px)" }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-6"
+      style={{ background: "oklch(8% 0.01 50 / 0.45)", backdropFilter: "blur(6px)" }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="bg-soft-peach-50 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md relative flex flex-col max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div className="bg-soft-peach-50 rounded-3xl w-full max-w-md relative flex flex-col max-h-[85vh] overflow-y-auto shadow-2xl">
 
-        {/* Mobile drag handle */}
-        <div className="flex justify-center pt-4 pb-1 sm:hidden" aria-hidden>
-          <div className="w-9 h-1 bg-soft-peach-300 rounded-full" />
-        </div>
-
-        {/* Desktop close */}
+        {/* Close button */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 text-alabaster-grey-400 hover:text-alabaster-grey-800 text-lg leading-none z-10 transition-colors hidden sm:block"
+          className="absolute top-4 right-4 text-alabaster-grey-400 hover:text-alabaster-grey-800 text-lg leading-none z-10 transition-colors"
         >
           ✕
         </button>
@@ -45,7 +86,8 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
         {state.success ? (
 
           /* ── Success ── */
-          <div className="p-8 sm:p-10 flex flex-col items-center gap-5 text-center">
+          <div className="p-8 sm:p-10 flex flex-col items-center gap-5 text-center relative overflow-hidden">
+            <ConfettiBurst />
             <div className="event-enter-1 text-5xl mt-2" role="img" aria-label="Dove">
               🕊️
             </div>
@@ -162,7 +204,7 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
                 <Button
                   type="submit"
                   disabled={isPending}
-                  className="w-full bg-soft-peach-500 hover:bg-soft-peach-600 active:scale-[0.98] text-white border-0 font-mono-regular text-xs tracking-widest uppercase py-6 transition-all duration-150"
+                  className="rsvp-pulse w-full bg-soft-peach-500 hover:bg-soft-peach-600 active:scale-[0.98] text-white border-0 font-mono-regular text-xs tracking-widest uppercase py-6 transition-all duration-150"
                   size="lg"
                 >
                   {isPending ? 'Sending…' : "I'm going →"}

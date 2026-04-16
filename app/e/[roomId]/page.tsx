@@ -298,10 +298,6 @@ export default async function EventPage({ params }: Props) {
   // ── Date display strings ────────────────────────────────────────────────────
   const startDateObj = startDate != null ? new Date(startDate) : null
 
-  const startDayLabel = startDateObj
-    ? startDateObj.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })
-    : null
-  const startYearLabel = startDateObj ? String(startDateObj.getFullYear()) : null
   const startTimeStr = startTime ? formatTime(startTime) : null
 
   const endDetail = (() => {
@@ -334,14 +330,23 @@ export default async function EventPage({ params }: Props) {
   const hasRsvp =
     allAccepted.length > 0 || invitedUsers.length > 0 || declinedUsers.length > 0
 
+  // ── Calendar-page date parts ─────────────────────────────────────────────
+  const weekdayStr = startDateObj
+    ? startDateObj.toLocaleDateString("en-GB", { weekday: "long" })
+    : null
+  const dayNum = startDateObj ? startDateObj.getDate() : null
+  const monthYearStr = startDateObj
+    ? startDateObj.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
+    : null
+
   return (
-    <main className="min-h-screen bg-soft-peach-50">
+    <main className="min-h-screen" style={{ background: 'linear-gradient(to bottom, #fdedce 0%, #fef6e7 32%)' }}>
       <div className="w-full max-w-lg mx-auto px-8 pb-16 flex flex-col gap-14" style={{ paddingTop: '2rem' }}>
 
         {/* ── Invitation header ──────────────────────────────────────────────── */}
         <header className="text-center">
           <p className="event-enter-1 font-mono-regular text-[11px] uppercase tracking-[0.18em] text-soft-peach-400 mb-9">
-            You&rsquo;re invited
+            ✦&ensp;You&rsquo;re invited&ensp;✦
           </p>
           {title && (
             <h1
@@ -368,20 +373,41 @@ export default async function EventPage({ params }: Props) {
         )}
 
         {/* ── Ornamental divider ─────────────────────────────────────────────── */}
-        <div className="event-enter-5 w-8 border-t border-soft-peach-400 mx-auto" />
+        <div className="event-enter-5 flex items-center justify-center gap-3">
+          <div className="w-6" style={{ height: '1px', background: 'var(--color-soft-peach-300)' }} />
+          <span className="font-serif-regular text-soft-peach-400 text-xs leading-none">✦</span>
+          <div className="w-6" style={{ height: '1px', background: 'var(--color-soft-peach-300)' }} />
+        </div>
 
         {/* ── When ───────────────────────────────────────────────────────────── */}
-        {startDayLabel && (
+        {startDateObj && (
           <section className="event-enter-6 pt-6 text-center">
             <SectionLabel>When</SectionLabel>
-            <p className="font-serif-regular text-2xl text-alabaster-grey-900 leading-snug">
-              {startDayLabel}
-            </p>
-            <p className="font-sans-regular text-sm text-alabaster-grey-400 mt-2">
-              {startYearLabel}
-              {startTimeStr && ` · ${startTimeStr}`}
-              {endDetail && ` ${endDetail}`}
-            </p>
+            <div className="inline-flex flex-col items-center gap-0.5">
+              {weekdayStr && (
+                <p className="font-mono-regular text-[10px] uppercase tracking-[0.22em] text-sandy-clay-600">
+                  {weekdayStr}
+                </p>
+              )}
+              {dayNum !== null && (
+                <p
+                  className="font-serif-regular text-alabaster-grey-900 leading-none"
+                  style={{ fontSize: 'clamp(3.5rem, 14vw, 6rem)' }}
+                >
+                  {dayNum}
+                </p>
+              )}
+              {monthYearStr && (
+                <p className="font-sans-regular text-sm text-alabaster-grey-500 leading-snug">
+                  {monthYearStr}
+                </p>
+              )}
+              {startTimeStr && (
+                <p className="font-mono-regular text-xs text-alabaster-grey-400 tracking-wider mt-2">
+                  {startTimeStr}{endDetail}
+                </p>
+              )}
+            </div>
           </section>
         )}
 
