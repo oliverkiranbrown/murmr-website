@@ -22,43 +22,61 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 pt-6"
+      style={{ background: "oklch(8% 0.01 50 / 0.62)", backdropFilter: "blur(4px)" }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl w-full max-w-md relative flex flex-col max-h-[90vh] overflow-y-auto">
+      <div className="bg-soft-peach-50 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md relative flex flex-col max-h-[92vh] overflow-y-auto shadow-2xl">
 
-        {/* Close button */}
+        {/* Mobile drag handle */}
+        <div className="flex justify-center pt-4 pb-1 sm:hidden" aria-hidden>
+          <div className="w-9 h-1 bg-soft-peach-300 rounded-full" />
+        </div>
+
+        {/* Desktop close */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 text-xl leading-none z-10 transition-colors"
+          className="absolute top-4 right-4 text-alabaster-grey-400 hover:text-alabaster-grey-800 text-lg leading-none z-10 transition-colors hidden sm:block"
         >
           ✕
         </button>
 
         {state.success ? (
+
           /* ── Success ── */
-          <div className="p-8 flex flex-col items-center gap-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-soft-peach-100 flex items-center justify-center text-2xl">
+          <div className="p-8 sm:p-10 flex flex-col items-center gap-5 text-center">
+            <div className="event-enter-1 text-5xl mt-2" role="img" aria-label="Dove">
               🕊️
             </div>
-            <div>
-              <h3 className="font-serif-regular text-2xl text-zinc-900 mb-1">You&rsquo;re in!</h3>
-              <p className="font-sans-regular text-sm text-zinc-500 leading-relaxed">
-                We&rsquo;ll reach out when it&rsquo;s time to fly.
+            <div className="event-enter-2">
+              <h3 className="font-serif-regular text-2xl text-alabaster-grey-900 mb-2">
+                You&rsquo;re in!
+              </h3>
+              <p className="font-sans-regular text-sm text-alabaster-grey-500 leading-relaxed">
+                We&rsquo;ll text you a reminder before the event. See you there.
               </p>
             </div>
-            <Button variant="outline" className="w-full mt-2 font-mono-regular" onClick={onClose}>
+            <Button
+              variant="outline"
+              className="event-enter-3 w-full mt-2 font-mono-regular text-xs tracking-widest uppercase border-soft-peach-200 text-alabaster-grey-600 hover:bg-soft-peach-100"
+              onClick={onClose}
+            >
               Done
             </Button>
           </div>
+
         ) : (
+
           /* ── Form ── */
-          <div className="p-6 sm:p-8 flex flex-col gap-5">
-            <div className="text-center">
-              <h3 className="font-serif-regular text-2xl text-zinc-900">RSVP on web</h3>
-              <p className="font-sans-regular text-sm text-zinc-500 mt-1">
-                We&rsquo;ll contact you with details closer to the time.
+          <div className="p-6 sm:p-8 flex flex-col gap-6">
+
+            <div>
+              <h3 className="font-serif-regular text-2xl text-alabaster-grey-900 mb-1.5">
+                Count me in
+              </h3>
+              <p className="font-sans-regular text-sm text-alabaster-grey-500 leading-relaxed">
+                Leave your number and we&rsquo;ll be in touch before the event.
               </p>
             </div>
 
@@ -78,21 +96,28 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
                 }}
               >
                 <Field>
-                  <FieldLabel className="text-sm font-medium text-zinc-700">
-                    Name <span className="font-normal text-zinc-400">(optional)</span>
+                  <FieldLabel className="text-sm font-medium text-alabaster-grey-700">
+                    Name <span className="font-normal text-alabaster-grey-400">(optional)</span>
                   </FieldLabel>
-                  <Input name="name" placeholder="Your name" className="mt-1" />
+                  <Input
+                    name="name"
+                    placeholder="Your name"
+                    className="mt-1 bg-white border-soft-peach-200 focus:border-sandy-clay-300"
+                  />
                 </Field>
 
                 <Field>
-                  <FieldLabel className="text-sm font-medium text-zinc-700">
+                  <FieldLabel className="text-sm font-medium text-alabaster-grey-700">
                     Phone number
                   </FieldLabel>
-                  <div className="flex mt-1 gap-2">
+                  <p className="font-sans-regular text-xs text-alabaster-grey-400 mt-0.5 mb-2">
+                    We&rsquo;ll use this to contact you with details closer to the time.
+                  </p>
+                  <div className="flex gap-2">
                     <select
                       name="country_code"
                       defaultValue="+44"
-                      className="h-9 rounded-md border border-input bg-transparent px-2 py-1 text-sm shadow-xs
+                      className="h-9 rounded-md border border-soft-peach-200 bg-white px-2 py-1 text-sm
                                  focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50
                                  focus-visible:border-ring transition-[color,box-shadow]"
                     >
@@ -115,31 +140,37 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
                       name="phone_number"
                       type="tel"
                       placeholder="7700 900 000"
-                      className="flex-1"
+                      className="flex-1 bg-white border-soft-peach-200"
                       onChange={() => setPhoneError(false)}
                     />
                   </div>
                   {phoneError && (
-                    <p className="text-sm text-red-500 mt-1">Please enter a phone number.</p>
+                    <p className="font-sans-regular text-sm text-red-500 mt-1.5">
+                      Please enter a phone number.
+                    </p>
                   )}
                   {state.error && (
-                    <p className="text-sm text-red-500 mt-1">{state.error}</p>
+                    <p className="font-sans-regular text-sm text-red-500 mt-1.5">
+                      {state.error}
+                    </p>
                   )}
                 </Field>
 
                 {/* Honeypot */}
-                <input name="company" tabIndex={-1} className="hidden" />
+                <input name="company" tabIndex={-1} className="hidden" aria-hidden />
 
                 <Button
                   type="submit"
                   disabled={isPending}
-                  className="w-full bg-soft-peach-500 hover:bg-soft-peach-600 text-white border-0 font-mono-regular"
+                  className="w-full bg-soft-peach-500 hover:bg-soft-peach-600 active:scale-[0.98] text-white border-0 font-mono-regular text-xs tracking-widest uppercase py-6 transition-all duration-150"
                   size="lg"
                 >
-                  {isPending ? 'Sending…' : 'Send →'}
+                  {isPending ? 'Sending…' : "I'm going →"}
                 </Button>
+
               </form>
             </FieldGroup>
+
           </div>
         )}
       </div>
@@ -152,52 +183,61 @@ function RsvpModal({ onClose, rsvpAction }: { onClose: () => void; rsvpAction: R
 export default function EventRsvpSection({ rsvpAction }: { rsvpAction: RsvpAction }) {
   const [modalOpen, setModalOpen] = useState(false)
 
-  function handleInApp() {
-    console.log('[EventRsvpSection] In App RSVP tapped — placeholder')
-  }
-
   return (
     <>
-      <section className="flex flex-col items-center gap-5 pt-2 pb-2">
-        <div className="flex flex-col items-center gap-1.5">
-          <p className="font-mono-regular text-[11px] uppercase tracking-[0.12em] text-alabaster-grey-400">
-            Your response
+      <section className="flex flex-col items-center gap-5 text-center">
+
+        {/* Heading */}
+        <div className="flex items-center gap-4 w-full">
+          <div className="flex-1 border-t border-alabaster-grey-600" />
+          <p className="font-sans-regular text-[11px] uppercase tracking-[0.14em] text-sandy-clay-600 shrink-0">
+            Join us?
           </p>
-          <h2 className="font-serif-regular text-3xl text-alabaster-grey-900">RSVP</h2>
+          <div className="flex-1 border-t border-alabaster-grey-600" />
         </div>
 
-        <div className="flex gap-3 w-full">
-          {/* In App */}
-          <button
-            onClick={handleInApp}
-            className="flex-1 flex flex-col items-center justify-center gap-1.5 py-5 rounded-[14px]
-                       bg-soft-peach-100 border border-soft-peach-200
-                       hover:bg-soft-peach-200 active:scale-[0.97]
-                       transition-all duration-150 cursor-pointer"
-          >
-            <span className="text-2xl">📱</span>
-            <span className="font-mono-regular text-xs uppercase tracking-widest text-alabaster-grey-700">
-              In App
-            </span>
-          </button>
+        {/* Primary CTA */}
+        <button
+          onClick={() => setModalOpen(true)}
+          className="w-full py-5 bg-soft-peach-500 hover:bg-soft-peach-600 active:scale-[0.98]
+                     text-white font-mono-regular text-xs tracking-widest uppercase
+                     rounded-2xl transition-all duration-200 shadow-sm hover:shadow-md"
+        >
+          Count me in →
+        </button>
 
-          {/* On Web */}
+        {/* In-App — disabled with tooltip */}
+        <div className="relative group flex justify-center">
           <button
-            onClick={() => setModalOpen(true)}
-            className="flex-1 flex flex-col items-center justify-center gap-1.5 py-5 rounded-[14px]
-                       bg-soft-peach-100 border border-soft-peach-200
-                       hover:bg-soft-peach-200 active:scale-[0.97]
-                       transition-all duration-150 cursor-pointer"
+            disabled
+            aria-disabled="true"
+            className="font-mono-regular text-[10px] uppercase tracking-[0.1em] text-alabaster-grey-300 cursor-not-allowed select-none py-1"
           >
-            <span className="text-2xl">🌐</span>
-            <span className="font-mono-regular text-xs uppercase tracking-widest text-alabaster-grey-700  ">
-              On Web
-            </span>
+            RSVP in the Murmr app
           </button>
+          {/* Tooltip */}
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full mb-3 left-1/2 -translate-x-1/2
+                       bg-alabaster-grey-900 text-soft-peach-50 font-sans-regular text-xs
+                       px-3.5 py-2 rounded-xl whitespace-nowrap shadow-lg
+                       opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+          >
+            Coming soon — you&rsquo;ll need the Murmr app
+            {/* Tooltip arrow */}
+            <span
+              aria-hidden
+              className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent"
+              style={{ borderTopColor: "var(--color-alabaster-grey-900)" }}
+            />
+          </span>
         </div>
+
       </section>
 
-      {modalOpen && <RsvpModal onClose={() => setModalOpen(false)} rsvpAction={rsvpAction} />}
+      {modalOpen && (
+        <RsvpModal onClose={() => setModalOpen(false)} rsvpAction={rsvpAction} />
+      )}
     </>
   )
 }

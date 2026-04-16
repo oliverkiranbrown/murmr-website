@@ -174,6 +174,50 @@
 [data-reveal][data-delay="200"] { transition-delay: 200ms; }
 [data-reveal][data-delay="300"] { transition-delay: 300ms; }
 
+/* ── Event page ──────────────────────────────────────────────────────────── */
+
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(1.1rem); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pin-pulse {
+  0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.28), 0 0 0 0 rgba(228,138,27,0.35); }
+  55%       { box-shadow: 0 2px 8px rgba(0,0,0,0.28), 0 0 0 9px rgba(228,138,27,0); }
+}
+
+/* Staggered entrance — applied via className */
+.event-enter-1  { animation: enter-up 0.65s 0.00s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-2  { animation: enter-up 0.65s 0.08s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-3  { animation: enter-up 0.65s 0.16s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-4  { animation: enter-up 0.65s 0.24s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-5  { animation: enter-up 0.65s 0.32s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-6  { animation: enter-up 0.65s 0.42s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-7  { animation: enter-up 0.65s 0.52s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-8  { animation: enter-up 0.65s 0.62s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-9  { animation: enter-up 0.65s 0.72s cubic-bezier(0.16,1,0.3,1) both; }
+.event-enter-10 { animation: enter-up 0.65s 0.82s cubic-bezier(0.16,1,0.3,1) both; }
+
+/* Map location pin */
+.map-pin { animation: pin-pulse 2.6s ease-in-out 1.2s infinite; }
+
+/* Scroll-triggered section reveals */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.reveal-visible { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .event-enter-1, .event-enter-2, .event-enter-3,
+  .event-enter-4, .event-enter-5, .event-enter-6,
+  .event-enter-7, .event-enter-8, .event-enter-9,
+  .event-enter-10 { animation: none; }
+  .map-pin { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
 :root {
   --radius: 0.625rem;
 

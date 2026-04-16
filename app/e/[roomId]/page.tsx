@@ -34,20 +34,10 @@ function tileYFrac(lat: number, zoom: number) {
   )
 }
 
-// ── Date formatting ──────────────────────────────────────────────────────────
+// ── Helpers ──────────────────────────────────────────────────────────────────
 
-function formatDateTime(dateMs: number, time?: MurmrEventTime | null) {
-  const d = new Date(dateMs)
-  const datePart = d.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
-  if (!time) return datePart
-  const h = String(time.hour).padStart(2, "0")
-  const m = String(time.minute).padStart(2, "0")
-  return `${datePart} at ${h}:${m}`
+function formatTime(t: MurmrEventTime) {
+  return `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`
 }
 
 function osmUrl(loc: MurmrEventLocation) {
@@ -55,8 +45,6 @@ function osmUrl(loc: MurmrEventLocation) {
 }
 
 // ── Static map tile ──────────────────────────────────────────────────────────
-// Renders a 3×3 grid of CartoDB Voyager tiles translated so the pin sits at
-// the centre of the container. All math runs server-side; no JS needed.
 
 function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom?: number }) {
   const tx = lon2tileX(lng, zoom)
@@ -65,8 +53,7 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
   const pinY = (tileYFrac(lat, zoom) - (ty - 1)) * 256
 
   return (
-    <div style={{ position: "relative", width: "100%", height: 180, overflow: "hidden" }}>
-      {/* 3×3 tile grid — left/top use calc(50% …) which resolves against the container */}
+    <div style={{ position: "relative", width: "100%", height: 220, overflow: "hidden" }}>
       <div
         style={{
           position: "absolute",
@@ -86,7 +73,6 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={col}
-                /* CartoDB Voyager @2x — warm, modern basemap; 512 px image at 256 px logical */
                 src={`https://a.basemaps.cartocdn.com/rastertiles/voyager/${zoom}/${col}/${row}@2x.png`}
                 width={256}
                 height={256}
@@ -98,19 +84,19 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
         ))}
       </div>
 
-      {/* Radial vignette — fades edges into the card background (#fdedce) */}
+      {/* Vignette — blends into soft-peach-50 (#fef6e7) page background */}
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background:
-            "radial-gradient(ellipse at center, transparent 30%, rgba(253,237,206,0.65) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 28%, rgba(254,246,231,0.72) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* Pin — brand orange dot with white ring */}
+      {/* Pin — pulses gently via .map-pin CSS class */}
       <div
+        className="map-pin"
         style={{
           position: "absolute",
           top: "50%",
@@ -121,7 +107,6 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
           borderRadius: "50%",
           background: "#e48a1b",
           border: "2.5px solid white",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.28)",
           pointerEvents: "none",
         }}
       />
@@ -129,74 +114,139 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
   )
 }
 
-// ── Shared UI primitives ─────────────────────────────────────────────────────
+// ── UI primitives ────────────────────────────────────────────────────────────
 
-function SectionHeading({ children }: { children: ReactNode }) {
+function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono-regular text-[11px] uppercase tracking-[0.09em] text-alabaster-grey-500 mb-2.5">
-      {children}
-    </p>
-  )
-}
-
-function EventCard({
-  children,
-  noPad = false,
-}: {
-  children: ReactNode
-  noPad?: boolean
-}) {
-  return (
-    <div
-      className={`bg-soft-peach-100 border border-soft-peach-200 rounded-[14px] w-full overflow-hidden ${
-        noPad ? "" : "p-5"
-      }`}
-    >
-      {children}
+    <div className="flex items-center gap-4 mb-6">
+      <div className="flex-1 border-t border-alabaster-grey-600" />
+      <p className="font-sans-regular text-[11px] uppercase tracking-[0.14em] text-sandy-clay-600 shrink-0">
+        {children}
+      </p>
+      <div className="flex-1 border-t border-alabaster-grey-600" />
     </div>
   )
 }
 
-function Pill({ name, borderColor }: { name: string; borderColor: string }) {
+// ── Who's Coming helpers ─────────────────────────────────────────────────────
+
+const AVATAR_TONES = [
+  { bg: "#fae8d1", text: "#895310" },
+  { bg: "#fbda9d", text: "#624104" },
+  { bg: "#f9e09f", text: "#5b370b" },
+  { bg: "#f4d0a4", text: "#895310" },
+  { bg: "#f9c86c", text: "#312102" },
+]
+
+function getInitials(name: string): string {
+  const trimmed = name.trim()
+  if (!trimmed || /^\+?\d/.test(trimmed)) return "?"
+  const words = trimmed.split(/\s+/)
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase()
+}
+
+function naturalJoin(names: string[]): string {
+  if (names.length === 0) return ""
+  if (names.length === 1) return names[0]
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  if (names.length <= 5) {
+    return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1]
+  }
+  return names.slice(0, 4).join(", ") + `, and ${names.length - 4} more`
+}
+
+function InitialAvatar({
+  name,
+  index,
+  overlap = false,
+}: {
+  name: string
+  index: number
+  overlap?: boolean
+}) {
+  const tone = AVATAR_TONES[index % AVATAR_TONES.length]
   return (
-    <span
-      className="font-sans-regular text-[13px] text-alabaster-grey-900 px-3 py-1 rounded-full"
-      style={{ border: `1px solid ${borderColor}`, display: "inline-block" }}
+    <div
+      className="w-10 h-10 rounded-full flex items-center justify-center font-sans-regular text-[11px] font-semibold shrink-0"
+      style={{
+        background: tone.bg,
+        color: tone.text,
+        border: "2.5px solid var(--color-soft-peach-50)",
+        marginLeft: overlap ? "-10px" : undefined,
+      }}
     >
-      {name}
-    </span>
+      {getInitials(name)}
+    </div>
   )
 }
 
-function RsvpGroup({
+function GoingSection({ users }: { users: MurmrProfile[] }) {
+  if (users.length === 0) return null
+  const MAX_SHOWN = 6
+  const shown = users.slice(0, MAX_SHOWN)
+  const overflow = users.length - MAX_SHOWN
+  const names = users.map((u) => u.displayName || u.userId || "Someone")
+
+  return (
+    <div>
+      <p className="font-sans-regular text-[11px] uppercase tracking-[0.12em] text-sandy-clay-600 mb-4">
+        Going · {users.length}
+      </p>
+      <div className="flex mb-4">
+        {shown.map((u, i) => (
+          <InitialAvatar
+            key={u.userId || i}
+            name={u.displayName || u.userId || "?"}
+            index={i}
+            overlap={i > 0}
+          />
+        ))}
+        {overflow > 0 && (
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center font-mono-regular text-[10px] text-alabaster-grey-500 shrink-0"
+            style={{
+              background: "#f2f2f3",
+              border: "2.5px solid var(--color-soft-peach-50)",
+              marginLeft: "-10px",
+            }}
+          >
+            +{overflow}
+          </div>
+        )}
+      </div>
+      <p className="font-sans-regular text-sm text-alabaster-grey-700 leading-relaxed">
+        {naturalJoin(names)}
+      </p>
+    </div>
+  )
+}
+
+function InvitedSection({
   label,
   users,
-  labelColor,
-  pillBorder,
+  muted = false,
 }: {
   label: string
   users: MurmrProfile[]
-  labelColor: string
-  pillBorder: string
+  muted?: boolean
 }) {
   if (users.length === 0) return null
+  const names = users.map((u) => u.displayName || u.userId || "Someone")
   return (
     <div>
       <p
-        className="font-mono-regular text-[11px] font-semibold uppercase tracking-[0.07em] mb-2"
-        style={{ color: labelColor }}
+        className="font-sans-regular text-[11px] uppercase tracking-[0.12em] mb-3"
+        style={{ color: muted ? "#afb1b6" : "#94979e" }}
       >
-        {label} ({users.length})
+        {label} · {users.length}
       </p>
-      <div className="flex flex-wrap gap-2">
-        {users.map((u, i) => (
-          <Pill
-            key={u.userId || i}
-            name={u.displayName || u.userId || "Unknown"}
-            borderColor={pillBorder}
-          />
-        ))}
-      </div>
+      <p
+        className="font-sans-regular text-sm leading-relaxed"
+        style={{ color: muted ? "#afb1b6" : "#797d86" }}
+      >
+        {naturalJoin(names)}
+      </p>
     </div>
   )
 }
@@ -245,10 +295,25 @@ export default async function EventPage({ params }: Props) {
     rsvpVisibility,
   } = event
 
-  const startLabel = startDate != null ? formatDateTime(startDate, startTime) : null
-  const endLabel =
-    hasEndTime && endDate != null ? formatDateTime(endDate, endTime) : null
+  // ── Date display strings ────────────────────────────────────────────────────
+  const startDateObj = startDate != null ? new Date(startDate) : null
 
+  const startDayLabel = startDateObj
+    ? startDateObj.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })
+    : null
+  const startYearLabel = startDateObj ? String(startDateObj.getFullYear()) : null
+  const startTimeStr = startTime ? formatTime(startTime) : null
+
+  const endDetail = (() => {
+    if (!hasEndTime || endDate == null || endTime == null) return null
+    const endD = new Date(endDate)
+    const endTimeStr = formatTime(endTime)
+    const isSameDay = startDateObj && endD.toDateString() === startDateObj.toDateString()
+    if (isSameDay) return `– ${endTimeStr}`
+    return `– ${endD.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} ${endTimeStr}`
+  })()
+
+  // ── Map ─────────────────────────────────────────────────────────────────────
   const mapLat = location ? parseFloat(location.lat) : null
   const mapLng = location ? parseFloat(location.lng) : null
   const showMap =
@@ -259,6 +324,7 @@ export default async function EventPage({ params }: Props) {
     !isNaN(mapLat) &&
     !isNaN(mapLng)
 
+  // ── RSVP data ────────────────────────────────────────────────────────────────
   const webAccepted: MurmrProfile[] = externalRsvps
     .filter((r) => r.status === "accepted")
     .map((r) => ({ userId: r.phoneNumber, displayName: r.displayName || r.phoneNumber }))
@@ -270,128 +336,98 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-soft-peach-50">
-      <div className="w-full max-w-lg mx-auto px-4 pt-20 pb-16 flex flex-col gap-6">
+      <div className="w-full max-w-lg mx-auto px-8 pb-16 flex flex-col gap-14" style={{ paddingTop: '2rem' }}>
 
-        {/* Eyebrow */}
-        <p className="font-mono-regular text-[11px] uppercase tracking-[0.12em] text-alabaster-grey-400 text-center">
-          You&rsquo;re invited
-        </p>
-
-        {/* Title */}
-        {title && (
-          <h1 className="font-serif-regular text-4xl sm:text-5xl text-alabaster-grey-900 text-center leading-tight">
-            {title}
-          </h1>
-        )}
-
-        {/* Organiser */}
-        {organiserNames.length > 0 && (
-          <p className="font-sans-regular text-sm text-alabaster-grey-400 text-center">
-            Organised by {organiserNames.join(", ")}
+        {/* ── Invitation header ──────────────────────────────────────────────── */}
+        <header className="text-center">
+          <p className="event-enter-1 font-mono-regular text-[11px] uppercase tracking-[0.18em] text-soft-peach-400 mb-9">
+            You&rsquo;re invited
           </p>
-        )}
+          {title && (
+            <h1
+              className="event-enter-2 font-serif-regular text-alabaster-grey-900 leading-[1.08] tracking-tight"
+              style={{ fontSize: "clamp(2.25rem, 8vw, 3.75rem)" }}
+            >
+              {title}
+            </h1>
+          )}
+          {organiserNames.length > 0 && (
+            <p className="event-enter-3 font-sans-regular text-sm text-alabaster-grey-400 mt-7">
+              Organised by {organiserNames.join(", ")}
+            </p>
+          )}
+        </header>
 
-        {/* Description */}
+        {/* ── Description ────────────────────────────────────────────────────── */}
         {description && (
-          <p className="font-sans-regular text-base text-alabaster-grey-600 text-center leading-relaxed whitespace-pre-line">
-            {description}
-          </p>
+          <div className="event-enter-4 text-center max-w-sm mx-auto">
+            <p className="font-sans-regular text-base text-alabaster-grey-600 leading-relaxed whitespace-pre-line">
+              {description}
+            </p>
+          </div>
         )}
 
-        <hr className="border-soft-peach-200" />
+        {/* ── Ornamental divider ─────────────────────────────────────────────── */}
+        <div className="event-enter-5 w-8 border-t border-soft-peach-400 mx-auto" />
 
-        {/* When */}
-        {startLabel && (
-          <section>
-            <SectionHeading>When</SectionHeading>
-            <EventCard>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start gap-3">
-                  <span className="font-mono-regular text-[11px] uppercase tracking-wide text-alabaster-grey-400 pt-px shrink-0 w-10">
-                    Start
-                  </span>
-                  <span className="font-sans-regular text-sm text-alabaster-grey-900 leading-snug">
-                    {startLabel}
-                  </span>
-                </div>
-                {endLabel && (
-                  <div className="flex items-start gap-3">
-                    <span className="font-mono-regular text-[11px] uppercase tracking-wide text-alabaster-grey-400 pt-px shrink-0 w-10">
-                      End
-                    </span>
-                    <span className="font-sans-regular text-sm text-alabaster-grey-900 leading-snug">
-                      {endLabel}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </EventCard>
+        {/* ── When ───────────────────────────────────────────────────────────── */}
+        {startDayLabel && (
+          <section className="event-enter-6 pt-6 text-center">
+            <SectionLabel>When</SectionLabel>
+            <p className="font-serif-regular text-2xl text-alabaster-grey-900 leading-snug">
+              {startDayLabel}
+            </p>
+            <p className="font-sans-regular text-sm text-alabaster-grey-400 mt-2">
+              {startYearLabel}
+              {startTimeStr && ` · ${startTimeStr}`}
+              {endDetail && ` ${endDetail}`}
+            </p>
           </section>
         )}
 
-        {/* Where */}
+        {/* ── Where ──────────────────────────────────────────────────────────── */}
         {showMap && location && (
-          <section>
-            <SectionHeading>Where</SectionHeading>
-            <EventCard noPad>
-              <div className="px-5 pt-5 pb-4">
-                <p className="font-sans-regular text-sm font-semibold text-alabaster-grey-900">
-                  {location.displayName.split(",")[0].trim()}
-                </p>
-                {location.displayName.includes(",") && (
-                  <p className="font-sans-regular text-xs text-alabaster-grey-400 mt-0.5 line-clamp-2">
-                    {location.displayName}
-                  </p>
-                )}
-              </div>
-              <a
-                href={osmUrl(location)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open location in OpenStreetMap"
-              >
-                <StaticMapTile lat={mapLat!} lng={mapLng!} />
-              </a>
-            </EventCard>
+          <section className="event-enter-7 pt-6 text-center">
+            <SectionLabel>Where</SectionLabel>
+            <p className="font-serif-regular text-xl text-alabaster-grey-900 leading-snug">
+              {location.displayName.split(",")[0].trim()}
+            </p>
+            {location.displayName.includes(",") && (
+              <p className="font-sans-regular text-sm text-alabaster-grey-400 mt-2 line-clamp-2">
+                {location.displayName}
+              </p>
+            )}
+            <a
+              href={osmUrl(location)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open location in OpenStreetMap"
+              className="block mt-6 rounded-2xl overflow-hidden hover:opacity-90 transition-opacity duration-200"
+            >
+              <StaticMapTile lat={mapLat!} lng={mapLng!} />
+            </a>
           </section>
         )}
 
-        {/* Who's coming */}
+        {/* ── Who's Coming ───────────────────────────────────────────────────── */}
         {hasRsvp && (
-          <section>
-            <SectionHeading>Who&rsquo;s Coming</SectionHeading>
-            <EventCard>
-              <div className="flex flex-col gap-5">
-                <RsvpGroup
-                  label="Going"
-                  users={allAccepted}
-                  labelColor="#e48a1b"
-                  pillBorder="#eaa148"
-                />
-                <RsvpGroup
-                  label="Invited"
-                  users={invitedUsers}
-                  labelColor="#797d86"
-                  pillBorder="#c9cbcf"
-                />
-                {rsvpVisibility && (
-                  <RsvpGroup
-                    label="Can't make it"
-                    users={declinedUsers}
-                    labelColor="#b04040"
-                    pillBorder="#e0a0a0"
-                  />
-                )}
-              </div>
-            </EventCard>
+          <section className="event-enter-8 pt-6">
+            <SectionLabel>Who&rsquo;s Coming</SectionLabel>
+            <div className="flex flex-col gap-8">
+              <GoingSection users={allAccepted} />
+              <InvitedSection label="Invited" users={invitedUsers} />
+              {rsvpVisibility && (
+                <InvitedSection label="Can&rsquo;t make it" users={declinedUsers} muted />
+              )}
+            </div>
           </section>
         )}
 
-        {/* External link */}
+        {/* ── External link ──────────────────────────────────────────────────── */}
         {linkUrl && (
           <a
             href={linkUrl}
-            className="font-sans-regular text-sm text-alabaster-grey-400 underline underline-offset-4 hover:text-alabaster-grey-900 transition-colors text-center"
+            className="event-enter-9 font-sans-regular text-sm text-sandy-clay-600 underline underline-offset-4 hover:text-sandy-clay-800 transition-colors"
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -399,17 +435,21 @@ export default async function EventPage({ params }: Props) {
           </a>
         )}
 
-        {/* RSVP */}
-        <hr className="border-soft-peach-200" />
-        <EventRsvpSection rsvpAction={rsvpEvent.bind(null, roomId)} />
+        {/* ── RSVP divider ───────────────────────────────────────────────────── */}
+        <div className="event-enter-9 w-8 border-t border-soft-peach-400 mx-auto" />
 
-        {/* Back */}
-        <div className="flex justify-center pt-4">
+        {/* ── RSVP ───────────────────────────────────────────────────────────── */}
+        <div className="event-enter-10">
+          <EventRsvpSection rsvpAction={rsvpEvent.bind(null, roomId)} />
+        </div>
+
+        {/* ── Back link ──────────────────────────────────────────────────────── */}
+        <div className="flex justify-center">
           <a
             href="/"
-            className="font-mono-regular text-[11px] uppercase tracking-[0.1em] text-alabaster-grey-300 hover:text-alabaster-grey-600 transition-colors"
+            className="font-mono-regular text-[10px] uppercase tracking-[0.14em] text-alabaster-grey-300 hover:text-alabaster-grey-600 transition-colors"
           >
-            ← Back to Murmr
+            ← Murmr
           </a>
         </div>
 
