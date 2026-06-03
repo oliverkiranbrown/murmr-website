@@ -67,7 +67,7 @@ export interface ExternalRsvpContent {
 }
 
 /**
- * Write a coop.murmr.external_rsvp state event to a Matrix room on behalf of
+ * Write a coop.murmr.event.external_rsvp state event to a Matrix room on behalf of
  * the hookshot bot, using the application service token.
  *
  * Returns true on success, throws on unexpected server error, returns false if
@@ -93,7 +93,7 @@ export async function writeExternalRsvp(
   const encodedStateKey = encodeURIComponent(phone)
   const encodedUserId = encodeURIComponent(botUserId)
 
-  const url = `${baseUrl}/_matrix/client/v3/rooms/${encodedRoomId}/state/coop.murmr.external_rsvp/${encodedStateKey}?user_id=${encodedUserId}`
+  const url = `${baseUrl}/_matrix/client/v3/rooms/${encodedRoomId}/state/coop.murmr.event.external_rsvp/${encodedStateKey}?user_id=${encodedUserId}`
 
   const content: ExternalRsvpContent = {
     phoneNumber: phone,
@@ -207,7 +207,7 @@ export async function fetchMurmrEvent(
 }
 
 /**
- * Fetch all coop.murmr.external_rsvp state events from a Matrix room via the
+ * Fetch all coop.murmr.event.external_rsvp state events from a Matrix room via the
  * Synapse admin API. Returns an array of accepted/declined web RSVPs.
  *
  * The admin API URL is the same as fetchMurmrEvent — Next.js deduplicates the
@@ -245,7 +245,7 @@ export async function fetchExternalRsvps(
   }
 
   return body.state
-    .filter((e) => e.type === "coop.murmr.external_rsvp")
+    .filter((e) => e.type === "coop.murmr.event.external_rsvp")
     .map((e) => e.content as ExternalRsvpContent)
     .filter((c) => c.phoneNumber && c.status)
 }
