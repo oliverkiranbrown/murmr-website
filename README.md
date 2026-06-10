@@ -88,3 +88,20 @@ npm start
 ```
 
 Ensure `DATABASE_URL` is set in the server environment.
+
+## Letting synapse speak to this web app
+
+To allow this site to view the content of rooms flagged for public RSVPs by a user, we host a Hookshot bot on our Synapse server. This bot has permissions to read and write state events. 
+
+>[!warning] Must think through implications of public access before a full release. User must be made clear of risks of location / invitee data being publically avalible online. 
+
+Generate your `HOOKSHOT_AS_TOKEN` via
+
+```bash
+kubectl get secret ess-generated -n ess \
+	-o jsonpath='{.data.HOOKSHOT_REGISTRATION}' | base64 --decode
+```
+
+Add this to `.env`. 
+
+We also need a `SYNAPSE_ADMIN_TOKEN`. To generate this, head to `admin.murmr.coop` and provision yourself a token. Paste this into `.env`.
