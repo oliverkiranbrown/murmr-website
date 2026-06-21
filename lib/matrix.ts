@@ -16,36 +16,27 @@ export interface MurmrEventLocation {
   osmId?: string
 }
 
-export interface MurmrProfile {
-  userId: string
-  displayName?: string | null
-  avatarUrl?: string | null
-}
-
-export interface CoopMurmrEventContent {
+// Matches the Dart MurmrEvent.toExternalSummaryJson() schema — the
+// intentionally-public subset of an event (title/schedule/location/RSVP
+// count). Never includes invitee/accepted/declined lists, description,
+// organisers, or the external link — those stay inside the full
+// coop.murmr.event.type state event, which this site must not read.
+export interface CoopMurmrEventSummary {
   version?: number
   title?: string
-  description?: string
   location?: MurmrEventLocation | null
   startDate?: number | null       // ms since epoch
   startTime?: MurmrEventTime | null
   endDate?: number | null         // ms since epoch
   endTime?: MurmrEventTime | null
   hasEndTime?: boolean
-  invitedUsers?: MurmrProfile[]
-  acceptedUsers?: MurmrProfile[]
-  declinedUsers?: MurmrProfile[]
-  linkUrl?: string | null
-  linkLabel?: string | null
-  rsvpVisibility?: boolean | null
-  /** Matrix user IDs of the event organiser(s). Added in app version 2. */
-  organisers?: string[]
-}
-
-export interface MurmrEventResult {
-  event: CoopMurmrEventContent
-  /** Resolved display names for the organiser(s), ready to render. */
-  organiserNames: string[]
+  /**
+   * Snapshot of accepted-attendee count at the time the mobile app last wrote
+   * this summary. A web RSVP submitted via this site does not trigger a
+   * rewrite, so this can lag behind actual web RSVPs until a mobile client
+   * next syncs the room.
+   */
+  rsvpCount?: number
 }
 
 /**
@@ -120,7 +111,7 @@ export async function writeExternalRsvp(
 }
 
 /**
- * Fetch the coop.murmr.event state from a Matrix room via the Synapse admin API.
+ * Fetch the public summary of a coop.murmr.event room via the Synapse admin API.
  *
  * Accepts the bare room localpart (the part between ! and : in the full Matrix
  * room ID). The server name is inferred from MATRIX_SERVER_NAME (defaults to
@@ -130,12 +121,22 @@ export async function writeExternalRsvp(
  * behind a reverse proxy can point this at an internal address, keeping the admin
  * API off the public internet entirely.
  *
- * Returns null if the room does not exist, the event is absent, or the localpart
- * is invalid. Throws only on unexpected server errors.
+ * Two checks gate what's returned:
+ * 1. The organiser must have opted in via the `coop.murmr.event.public_link`
+ *    state event (`{enabled: boolean}`) — absent or `false` means "not public".
+ * 2. Only the `coop.murmr.event.external_summary` state event is read for
+ *    content. The admin token can technically still see the full event's
+ *    sensitive fields in the same API response — this function must never
+ *    deserialise them, since application-code discipline is the actual
+ *    privacy boundary here (not the admin API itself).
+ *
+ * Returns null if the room does not exist, the event hasn't opted in to a
+ * public link, the summary is absent, or the localpart is invalid. Throws
+ * only on unexpected server errors.
  */
 export async function fetchMurmrEvent(
   localpart: string
-): Promise<MurmrEventResult | null> {
+): Promise<CoopMurmrEventSummary | null> {
   if (!isValidRoomLocalpart(localpart)) return null
 
   const serverName = process.env.MATRIX_SERVER_NAME ?? "murmr.coop"
@@ -154,9 +155,10 @@ export async function fetchMurmrEvent(
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
-    // Cache the result for 60 seconds so event updates propagate reasonably quickly
-    // without hammering the admin API on every page view.
-    next: { revalidate: 60 },
+    // This response backs an access-control decision (isPubliclyShared
+    // below), not just display freshness — a privacy toggle that can take
+    // up to a minute to take effect isn't really off yet. No caching.
+    cache: "no-store",
   })
 
   if (!res.ok) return null
@@ -165,45 +167,26 @@ export async function fetchMurmrEvent(
     state: Array<{ type: string; state_key: string; content: unknown }>
   }
 
-  const eventState = body.state.find(
+  const publicLinkState = body.state.find(
     (e) =>
       e.type === "coop.murmr.event" &&
-      e.state_key === "coop.murmr.event.type"
+      e.state_key === "coop.murmr.event.public_link"
+  )
+  const isPubliclyShared =
+    (publicLinkState?.content as { enabled?: boolean } | undefined)
+      ?.enabled === true
+
+  if (!isPubliclyShared) return null
+
+  const summaryState = body.state.find(
+    (e) =>
+      e.type === "coop.murmr.event" &&
+      e.state_key === "coop.murmr.event.external_summary"
   )
 
-  if (!eventState) return null
+  if (!summaryState) return null
 
-  const event = eventState.content as CoopMurmrEventContent
-
-  // Resolve organiser Matrix IDs to display names.
-  // Prefer the `organisers` field added in app v2; fall back to the
-  // `creator` field in the immutable m.room.create event for older rooms.
-  let organiserIds: string[] = []
-  if (Array.isArray(event.organisers) && event.organisers.length > 0) {
-    organiserIds = event.organisers
-  } else {
-    const createEvent = body.state.find((e) => e.type === "m.room.create")
-    const creator = (createEvent?.content as { creator?: string } | undefined)
-      ?.creator
-    if (creator) organiserIds = [creator]
-  }
-
-  // Look up each organiser's display name from their m.room.member state event.
-  // The organiser is always a joined member so their state event is present.
-  const memberMap = new Map(
-    body.state
-      .filter((e) => e.type === "m.room.member")
-      .map((e) => [
-        e.state_key,
-        (e.content as { displayname?: string }).displayname,
-      ])
-  )
-
-  const organiserNames = organiserIds.map(
-    (id) => memberMap.get(id) ?? id // fall back to raw Matrix ID if no displayname
-  )
-
-  return { event, organiserNames }
+  return summaryState.content as CoopMurmrEventSummary
 }
 
 /**
