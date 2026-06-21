@@ -155,9 +155,10 @@ export async function fetchMurmrEvent(
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
-    // Cache the result for 60 seconds so event updates propagate reasonably quickly
-    // without hammering the admin API on every page view.
-    next: { revalidate: 60 },
+    // This response backs an access-control decision (isPubliclyShared
+    // below), not just display freshness — a privacy toggle that can take
+    // up to a minute to take effect isn't really off yet. No caching.
+    cache: "no-store",
   })
 
   if (!res.ok) return null
