@@ -3,12 +3,8 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import {
   fetchMurmrEvent,
-  fetchExternalRsvps,
-  type ExternalRsvpContent,
   type MurmrEventTime,
   type MurmrEventLocation,
-  type MurmrProfile,
-  type MurmrEventResult,
 } from "@/lib/matrix"
 import { rsvpEvent } from "@/app/actions/rsvp_event"
 import EventRsvpSection from "@/components/EventRsvpSection"
@@ -128,129 +124,6 @@ function SectionLabel({ children }: { children: ReactNode }) {
   )
 }
 
-// ── Who's Coming helpers ─────────────────────────────────────────────────────
-
-const AVATAR_TONES = [
-  { bg: "#fae8d1", text: "#895310" },
-  { bg: "#fbda9d", text: "#624104" },
-  { bg: "#f9e09f", text: "#5b370b" },
-  { bg: "#f4d0a4", text: "#895310" },
-  { bg: "#f9c86c", text: "#312102" },
-]
-
-function getInitials(name: string): string {
-  const trimmed = name.trim()
-  if (!trimmed || /^\+?\d/.test(trimmed)) return "?"
-  const words = trimmed.split(/\s+/)
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase()
-}
-
-function naturalJoin(names: string[]): string {
-  if (names.length === 0) return ""
-  if (names.length === 1) return names[0]
-  if (names.length === 2) return `${names[0]} and ${names[1]}`
-  if (names.length <= 5) {
-    return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1]
-  }
-  return names.slice(0, 4).join(", ") + `, and ${names.length - 4} more`
-}
-
-function InitialAvatar({
-  name,
-  index,
-  overlap = false,
-}: {
-  name: string
-  index: number
-  overlap?: boolean
-}) {
-  const tone = AVATAR_TONES[index % AVATAR_TONES.length]
-  return (
-    <div
-      className="w-10 h-10 rounded-full flex items-center justify-center font-sans-regular text-[11px] font-semibold shrink-0"
-      style={{
-        background: tone.bg,
-        color: tone.text,
-        border: "2.5px solid var(--color-soft-peach-50)",
-        marginLeft: overlap ? "-10px" : undefined,
-      }}
-    >
-      {getInitials(name)}
-    </div>
-  )
-}
-
-function GoingSection({ users }: { users: MurmrProfile[] }) {
-  if (users.length === 0) return null
-  const MAX_SHOWN = 6
-  const shown = users.slice(0, MAX_SHOWN)
-  const overflow = users.length - MAX_SHOWN
-  const names = users.map((u) => u.displayName || u.userId || "Someone")
-
-  return (
-    <div>
-      <p className="font-sans-regular text-[11px] uppercase tracking-[0.12em] text-sandy-clay-600 mb-4">
-        Going · {users.length}
-      </p>
-      <div className="flex mb-4">
-        {shown.map((u, i) => (
-          <InitialAvatar
-            key={u.userId || i}
-            name={u.displayName || u.userId || "?"}
-            index={i}
-            overlap={i > 0}
-          />
-        ))}
-        {overflow > 0 && (
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center font-mono-regular text-[10px] text-alabaster-grey-500 shrink-0"
-            style={{
-              background: "#f2f2f3",
-              border: "2.5px solid var(--color-soft-peach-50)",
-              marginLeft: "-10px",
-            }}
-          >
-            +{overflow}
-          </div>
-        )}
-      </div>
-      <p className="font-sans-regular text-sm text-alabaster-grey-700 leading-relaxed">
-        {naturalJoin(names)}
-      </p>
-    </div>
-  )
-}
-
-function InvitedSection({
-  label,
-  users,
-  muted = false,
-}: {
-  label: string
-  users: MurmrProfile[]
-  muted?: boolean
-}) {
-  if (users.length === 0) return null
-  const names = users.map((u) => u.displayName || u.userId || "Someone")
-  return (
-    <div>
-      <p
-        className="font-sans-regular text-[11px] uppercase tracking-[0.12em] mb-3"
-        style={{ color: muted ? "#afb1b6" : "#94979e" }}
-      >
-        {label} · {users.length}
-      </p>
-      <p
-        className="font-sans-regular text-sm leading-relaxed"
-        style={{ color: muted ? "#afb1b6" : "#797d86" }}
-      >
-        {naturalJoin(names)}
-      </p>
-    </div>
-  )
-}
-
 // ── Metadata ─────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -259,11 +132,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { roomId } = await params
-  const result = await fetchMurmrEvent(roomId)
-  if (!result) return { title: "Event not found — Murmr" }
+  const event = await fetchMurmrEvent(roomId)
+  if (!event) return { title: "Event not found — Murmr" }
   return {
-    title: result.event.title ? `${result.event.title} — Murmr` : "Murmr Event",
-    description: result.event.description ?? undefined,
+    title: event.title ? `${event.title} — Murmr` : "Murmr Event",
   }
 }
 
@@ -271,28 +143,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { roomId } = await params
-  const [result, externalRsvps]: [MurmrEventResult | null, ExternalRsvpContent[]] =
-    await Promise.all([fetchMurmrEvent(roomId), fetchExternalRsvps(roomId)])
+  const event = await fetchMurmrEvent(roomId)
 
-  if (!result) notFound()
-
-  const { event, organiserNames } = result
+  if (!event) notFound()
 
   const {
     title,
-    description,
     location,
     startDate,
     startTime,
     endDate,
     endTime,
     hasEndTime,
-    invitedUsers = [],
-    acceptedUsers = [],
-    declinedUsers = [],
-    linkUrl,
-    linkLabel,
-    rsvpVisibility,
+    rsvpCount = 0,
   } = event
 
   // ── Date display strings ────────────────────────────────────────────────────
@@ -320,16 +183,6 @@ export default async function EventPage({ params }: Props) {
     !isNaN(mapLat) &&
     !isNaN(mapLng)
 
-  // ── RSVP data ────────────────────────────────────────────────────────────────
-  const webAccepted: MurmrProfile[] = externalRsvps
-    .filter((r) => r.status === "accepted")
-    .map((r) => ({ userId: r.phoneNumber, displayName: r.displayName || r.phoneNumber }))
-
-  const allAccepted = [...acceptedUsers, ...webAccepted]
-
-  const hasRsvp =
-    allAccepted.length > 0 || invitedUsers.length > 0 || declinedUsers.length > 0
-
   // ── Calendar-page date parts ─────────────────────────────────────────────
   const weekdayStr = startDateObj
     ? startDateObj.toLocaleDateString("en-GB", { weekday: "long" })
@@ -356,24 +209,10 @@ export default async function EventPage({ params }: Props) {
               {title}
             </h1>
           )}
-          {organiserNames.length > 0 && (
-            <p className="event-enter-3 font-sans-regular text-sm text-alabaster-grey-400 mt-7">
-              Organised by {organiserNames.join(", ")}
-            </p>
-          )}
         </header>
 
-        {/* ── Description ────────────────────────────────────────────────────── */}
-        {description && (
-          <div className="event-enter-4 text-center max-w-sm mx-auto">
-            <p className="font-sans-regular text-base text-alabaster-grey-600 leading-relaxed whitespace-pre-line">
-              {description}
-            </p>
-          </div>
-        )}
-
         {/* ── Ornamental divider ─────────────────────────────────────────────── */}
-        <div className="event-enter-5 flex items-center justify-center gap-3">
+        <div className="event-enter-3 flex items-center justify-center gap-3">
           <div className="w-6" style={{ height: '1px', background: 'var(--color-soft-peach-300)' }} />
           <span className="font-serif-regular text-soft-peach-400 text-xs leading-none">✦</span>
           <div className="w-6" style={{ height: '1px', background: 'var(--color-soft-peach-300)' }} />
@@ -381,7 +220,7 @@ export default async function EventPage({ params }: Props) {
 
         {/* ── When ───────────────────────────────────────────────────────────── */}
         {startDateObj && (
-          <section className="event-enter-6 pt-6 text-center">
+          <section className="event-enter-4 pt-6 text-center">
             <SectionLabel>When</SectionLabel>
             <div className="inline-flex flex-col items-center gap-0.5">
               {weekdayStr && (
@@ -413,7 +252,7 @@ export default async function EventPage({ params }: Props) {
 
         {/* ── Where ──────────────────────────────────────────────────────────── */}
         {showMap && location && (
-          <section className="event-enter-7 pt-6 text-center">
+          <section className="event-enter-5 pt-6 text-center">
             <SectionLabel>Where</SectionLabel>
             <p className="font-serif-regular text-xl text-alabaster-grey-900 leading-snug">
               {location.displayName.split(",")[0].trim()}
@@ -436,36 +275,20 @@ export default async function EventPage({ params }: Props) {
         )}
 
         {/* ── Who's Coming ───────────────────────────────────────────────────── */}
-        {hasRsvp && (
-          <section className="event-enter-8 pt-6">
+        {rsvpCount > 0 && (
+          <section className="event-enter-6 pt-6 text-center">
             <SectionLabel>Who&rsquo;s Coming</SectionLabel>
-            <div className="flex flex-col gap-8">
-              <GoingSection users={allAccepted} />
-              <InvitedSection label="Invited" users={invitedUsers} />
-              {rsvpVisibility && (
-                <InvitedSection label="Can&rsquo;t make it" users={declinedUsers} muted />
-              )}
-            </div>
+            <p className="font-sans-regular text-sm text-alabaster-grey-700">
+              {rsvpCount} going
+            </p>
           </section>
         )}
 
-        {/* ── External link ──────────────────────────────────────────────────── */}
-        {linkUrl && (
-          <a
-            href={linkUrl}
-            className="event-enter-9 font-sans-regular text-sm text-sandy-clay-600 underline underline-offset-4 hover:text-sandy-clay-800 transition-colors"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {linkLabel ?? linkUrl}
-          </a>
-        )}
-
         {/* ── RSVP divider ───────────────────────────────────────────────────── */}
-        <div className="event-enter-9 w-8 border-t border-soft-peach-400 mx-auto" />
+        <div className="event-enter-7 w-8 border-t border-soft-peach-400 mx-auto" />
 
         {/* ── RSVP ───────────────────────────────────────────────────────────── */}
-        <div className="event-enter-10">
+        <div className="event-enter-8">
           <EventRsvpSection rsvpAction={rsvpEvent.bind(null, roomId)} />
         </div>
 
