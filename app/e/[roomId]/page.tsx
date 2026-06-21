@@ -114,9 +114,9 @@ function StaticMapTile({ lat, lng, zoom = 15 }: { lat: number; lng: number; zoom
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4 mb-6">
+    <div className="flex items-center gap-4 mb-4">
       <div className="flex-1 border-t border-alabaster-grey-600" />
-      <p className="font-sans-regular text-[11px] uppercase tracking-[0.14em] text-sandy-clay-600 shrink-0">
+      <p className="font-mono-bold text-[11px] uppercase tracking-[0.14em] text-sandy-clay-600 shrink-0">
         {children}
       </p>
       <div className="flex-1 border-t border-alabaster-grey-600" />
@@ -193,18 +193,18 @@ export default async function EventPage({ params }: Props) {
     : null
 
   return (
-    <main className="min-h-screen" style={{ background: 'linear-gradient(to bottom, #fdedce 0%, #fef6e7 32%)' }}>
-      <div className="w-full max-w-lg mx-auto px-8 pb-16 flex flex-col gap-14" style={{ paddingTop: '2rem' }}>
+    <main className="min-h-screen bg-background">
+      <div className="w-full max-w-lg mx-auto px-6 pb-12 flex flex-col gap-8" style={{ paddingTop: '1.5rem' }}>
 
         {/* ── Invitation header ──────────────────────────────────────────────── */}
         <header className="text-center">
-          <p className="event-enter-1 font-mono-regular text-[11px] uppercase tracking-[0.18em] text-soft-peach-400 mb-9">
+          <p className="event-enter-1 font-mono-bold text-[11px] uppercase tracking-[0.18em] text-soft-peach-400 mb-4">
             ✦&ensp;You&rsquo;re invited&ensp;✦
           </p>
           {title && (
             <h1
               className="event-enter-2 font-serif-regular text-alabaster-grey-900 leading-[1.08] tracking-tight"
-              style={{ fontSize: "clamp(2.25rem, 8vw, 3.75rem)" }}
+              style={{ fontSize: "clamp(2.5rem, 9vw, 4rem)" }}
             >
               {title}
             </h1>
@@ -220,7 +220,7 @@ export default async function EventPage({ params }: Props) {
 
         {/* ── When ───────────────────────────────────────────────────────────── */}
         {startDateObj && (
-          <section className="event-enter-4 pt-6 text-center">
+          <section className="event-enter-4 text-center">
             <SectionLabel>When</SectionLabel>
             <div className="inline-flex flex-col items-center gap-0.5">
               {weekdayStr && (
@@ -231,7 +231,7 @@ export default async function EventPage({ params }: Props) {
               {dayNum !== null && (
                 <p
                   className="font-serif-regular text-alabaster-grey-900 leading-none"
-                  style={{ fontSize: 'clamp(3.5rem, 14vw, 6rem)' }}
+                  style={{ fontSize: 'clamp(3.75rem, 15vw, 6rem)' }}
                 >
                   {dayNum}
                 </p>
@@ -252,13 +252,13 @@ export default async function EventPage({ params }: Props) {
 
         {/* ── Where ──────────────────────────────────────────────────────────── */}
         {showMap && location && (
-          <section className="event-enter-5 pt-6 text-center">
+          <section className="event-enter-5 text-center">
             <SectionLabel>Where</SectionLabel>
             <p className="font-serif-regular text-xl text-alabaster-grey-900 leading-snug">
               {location.displayName.split(",")[0].trim()}
             </p>
             {location.displayName.includes(",") && (
-              <p className="font-sans-regular text-sm text-alabaster-grey-400 mt-2 line-clamp-2">
+              <p className="font-sans-regular text-sm text-alabaster-grey-400 mt-1 line-clamp-2">
                 {location.displayName}
               </p>
             )}
@@ -267,7 +267,7 @@ export default async function EventPage({ params }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open location in OpenStreetMap"
-              className="block mt-6 rounded-2xl overflow-hidden hover:opacity-90 transition-opacity duration-200"
+              className="block mt-4 rounded-2xl overflow-hidden hover:opacity-90 transition-opacity duration-200"
             >
               <StaticMapTile lat={mapLat!} lng={mapLng!} />
             </a>
@@ -276,10 +276,16 @@ export default async function EventPage({ params }: Props) {
 
         {/* ── Who's Coming ───────────────────────────────────────────────────── */}
         {rsvpCount > 0 && (
-          <section className="event-enter-6 pt-6 text-center">
+          <section className="event-enter-6 text-center">
             <SectionLabel>Who&rsquo;s Coming</SectionLabel>
-            <p className="font-sans-regular text-sm text-alabaster-grey-700">
-              {rsvpCount} going
+            <p
+              className="font-serif-regular text-alabaster-grey-900 leading-none"
+              style={{ fontSize: 'clamp(2.5rem, 9vw, 3.5rem)' }}
+            >
+              {rsvpCount}
+            </p>
+            <p className="font-sans-regular text-sm text-alabaster-grey-500 leading-snug mt-1">
+              going
             </p>
           </section>
         )}
