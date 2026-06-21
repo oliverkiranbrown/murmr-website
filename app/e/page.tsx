@@ -19,7 +19,7 @@ export default function EventTeachPage() {
 
           <p className="event-enter-3 font-sans-regular text-base sm:text-lg text-zinc-600 leading-relaxed max-w-sm mb-24 sm:mb-28">
             Murmr makes it easy to let the people you care about know what
-            you&apos;re up to — and actually get together.
+            you&apos;re up to, and actually get together.
           </p>
 
           {/* ── Steps ────────────────────────────────────────────── */}
@@ -35,7 +35,7 @@ export default function EventTeachPage() {
               <div className="pb-14 pt-2">
                 <h2 className="font-mono-bold text-sm text-black mb-3">Get on Murmr</h2>
                 <p className="font-sans-regular text-sm text-zinc-600 leading-relaxed max-w-xs">
-                  Download the app and set up your profile. Two minutes. No algorithm, no ads — just you and your people.
+                  Download the app and set up your profile. Super quick!
                 </p>
               </div>
             </li>
@@ -50,7 +50,7 @@ export default function EventTeachPage() {
               <div className="pb-14 pt-2">
                 <h2 className="font-mono-bold text-sm text-black mb-3">Invite your mates</h2>
                 <p className="font-sans-regular text-sm text-zinc-600 leading-relaxed max-w-xs">
-                  Tap share and send them your personal link. When they join, they&apos;re already in your circle — no searching, no following, no faff.
+                  Create your event and share with your pre-existing contacts - no following faff required.
                 </p>
               </div>
             </li>
@@ -64,7 +64,7 @@ export default function EventTeachPage() {
               <div className="pt-2">
                 <h2 className="font-mono-bold text-sm text-black mb-3">Start murmuring</h2>
                 <p className="font-sans-regular text-sm text-zinc-600 leading-relaxed max-w-xs">
-                  Let people know what you&apos;re up to. A murmr goes out to your circle and anyone who&apos;s free can jump in.
+                  Let people know what you&apos;re up to. Invite whoever you fancy and whoever's free can jump in.
                 </p>
               </div>
             </li>
