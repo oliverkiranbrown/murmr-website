@@ -34,11 +34,11 @@ export default function RootLayout({
         className={`bg-soft-peach-50 antialiased overflow-x-hidden`}
       >
 
-        <HomeLink className="fixed top-4 left-4 sm:top-8 sm:left-8 z-50">
+        <HomeLink className="fixed top-4 left-4 sm:top-8 sm:left-8 z-50 outline-none">
           <img
-            src="/murmr-demo-logo-transparent.png"
+            src="/murmr-icon-transparent.svg"
             alt="Murmr"
-            className="h-12 sm:h-20 object-cover transition-transform duration-300 hover:scale-110"
+            className="h-12 sm:h-20 object-cover transition-transform duration-300 hover:scale-110 block border-0"
           />
         </HomeLink>
 
