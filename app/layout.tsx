@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import HomeLink from "@/components/HomeLink";
+import StarlingMurmuration from "@/components/StarlingMurmuration";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -33,6 +34,8 @@ export default function RootLayout({
       <body
         className={`bg-soft-peach-50 antialiased overflow-x-hidden`}
       >
+
+        <StarlingMurmuration />
 
         <HomeLink className="fixed top-4 left-4 sm:top-8 sm:left-8 z-50 outline-none">
           <img
