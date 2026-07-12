@@ -3,12 +3,13 @@
 import { useEffect, useRef } from 'react';
 
 export const MURMURATION_CONFIG = {
-  birdCount: 550,
-  dotSize: 1.6,
+  birdCount: 500,
+  //dotSize: 1.6,
+  dotSize: 2,
   opacity: 0.9,
   color: '#0d0d0d',
 
-  separation: 10,
+  separation: 5,
   alignment: 50,
   cohesion: 80,
 
