@@ -65,13 +65,11 @@ export default function StarlingMurmuration() {
     resize();
     window.addEventListener('resize', resize);
 
-    function makeBird(cx: number, cy: number, r: number): Bird {
-      const ang = Math.random() * Math.PI * 2;
-      const rad = Math.random() * r;
+    function makeBird(x: number, y: number): Bird {
       const va = Math.random() * Math.PI * 2;
       return {
-        x: cx + Math.cos(ang) * rad,
-        y: cy + Math.sin(ang) * rad,
+        x,
+        y,
         vx: Math.cos(va) * 0.6,
         vy: Math.sin(va) * 0.6,
         depth: 0.7 + Math.random() * 0.6,
@@ -82,10 +80,9 @@ export default function StarlingMurmuration() {
 
     let birds: Bird[] = [];
     function seedBirds(n: number) {
-      const cx = W * 0.5;
-      const cy = H * 0.42;
-      const clusterR = Math.min(W, H) * 0.24;
-      birds = Array.from({ length: n }, () => makeBird(cx, cy, clusterR));
+      birds = Array.from({ length: n }, () =>
+        makeBird(Math.random() * W, Math.random() * H)
+      );
     }
     seedBirds(cfg.birdCount);
 
