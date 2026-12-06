@@ -1,6 +1,6 @@
 # Murmr — Website
 
-The marketing and waitlist site for [Murmr](https://murmr.app): a non-profit, co-op owned social platform built around real-world connection.
+The marketing and waitlist site for [Murmr](https://murmr.coop): a non-profit, co-op owned social platform built around real-world connection.
 
 ## About
 
