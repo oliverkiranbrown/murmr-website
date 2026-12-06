@@ -2,6 +2,13 @@
 
 The marketing and waitlist site for [Murmr](https://murmr.coop): a non-profit, co-op owned social platform built around real-world connection.
 
+## Part of Murmr
+
+- [murmr-mobile-app](https://github.com/oliverkiranbrown/murmr-mobile-app) — the Flutter + Matrix client this site promotes and collects a waitlist for
+- [murmr-ess-backend](https://github.com/oliverkiranbrown/murmr-ess-backend) — the Matrix homeserver the app runs against
+
+The mobile app isn't published yet, so this site is Murmr's public face, and the waitlist is the launch list.
+
 ## About
 
 Murmr is social media that actually wants to get you off your phone. Instead of farming your attention and data, it removes the friction from seeing friends and family in real life — hangs, events, drop-ins, catchup calls. No algorithmic feeds. No ads. No creepy billionaires.
